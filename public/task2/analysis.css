@@ -1,0 +1,245 @@
+/* ═══════════════════════════════════════════
+   ANALYSIS PAGE — analysis.css
+   Linked from views/analysis.ejs
+═══════════════════════════════════════════ */
+
+/* ── SUMMARY CARDS ───────────────────────── */
+.an-summary {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.an-card {
+  background: #1e2636;
+  border: 1px solid #263046;
+  border-radius: 18px;
+  padding: 18px 10px;
+  text-align: center;
+}
+
+.an-card-label {
+  font-size: 10px;
+  color: #9aa4b2;
+  letter-spacing: 1px;
+  margin-bottom: 8px;
+  text-transform: uppercase;
+}
+
+.an-card-value {
+  font-size: 18px;
+  font-weight: 700;
+  word-break: break-all;
+}
+
+/* ── CATEGORY ROWS ───────────────────────── */
+.cat-row {
+  background: #1e2636;
+  border: 1px solid #263046;
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cat-icon {
+  font-size: 20px;
+  width: 38px;
+  height: 38px;
+  background: #2a344a;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.cat-bar-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+.cat-bar-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 5px;
+}
+
+.cat-bar-track {
+  height: 6px;
+  background: #2a344a;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cat-bar-fill {
+  height: 100%;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #ff4d4d, #ff8040);
+  transition: width 0.45s ease;
+}
+
+/* ── STATS TABLE ─────────────────────────── */
+.stats-box {
+  background: #1e2636;
+  border: 1px solid #263046;
+  border-radius: 18px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px 18px;
+  border-bottom: 1px solid #263046;
+  font-size: 14px;
+}
+
+.stats-row:last-child {
+  border-bottom: none;
+}
+
+.stats-row .stat-val {
+  font-weight: 600;
+  color: #e2e8f0;
+}
+
+/* ── TIME FILTER ─────────────────────────── */
+.time-filter {
+  display: flex;
+  background: #1e2636;
+  border-radius: 20px;
+  padding: 5px;
+  margin-bottom: 10px;
+  gap: 4px;
+}
+
+.tf-btn {
+  flex: 1;
+  text-align: center;
+  padding: 11px;
+  border-radius: 16px;
+  font-size: 14px;
+  font-weight: 500;
+  color: #9aa4b2;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+  user-select: none;
+}
+
+.tf-btn.active {
+  background: #2a344a;
+  color: #ffffff;
+}
+
+/* ── FILTER LABEL ────────────────────────── */
+.filter-label {
+  text-align: center;
+  font-size: 12px;
+  color: #9aa4b2;
+  margin-bottom: 22px;
+  margin-top: 4px;
+}
+
+/* ── METRIC CARDS ────────────────────────── */
+.metric-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  margin-bottom: 28px;
+}
+
+.metric-card {
+  background: #1e2636;
+  border: 1px solid #263046;
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.metric-icon {
+  font-size: 22px;
+  margin-bottom: 8px;
+}
+
+.metric-label {
+  font-size: 12px;
+  color: #9aa4b2;
+  margin-bottom: 6px;
+}
+
+.metric-value {
+  font-size: 20px;
+  font-weight: 700;
+  color: #e2e8f0;
+  word-break: break-all;
+}
+
+.metric-sub {
+  font-size: 11px;
+  color: #9aa4b2;
+  margin-top: 4px;
+}
+
+/* ── CHART ───────────────────────────────── */
+.chart-wrap {
+  background: #1e2636;
+  border: 1px solid #263046;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 28px;
+}
+
+.chart-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.chart-title {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.chart-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 12px;
+  color: #9aa4b2;
+}
+
+.legend-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  margin-right: 4px;
+}
+
+#spendingChart {
+  max-height: 230px;
+}
+
+/* ── EMPTY STATE ─────────────────────────── */
+.empty-state {
+  text-align: center;
+  padding: 36px 20px;
+  color: #7c8798;
+  font-size: 14px;
+}
+
+.empty-state .es-icon {
+  display: block;
+  font-size: 36px;
+  margin-bottom: 10px;
+}
+
+/* ── COLOUR HELPERS ──────────────────────── */
+.red   { color: #ff4d4d; }
+.green { color: #2faa5a; }

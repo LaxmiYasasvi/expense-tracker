@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>More</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/task2/base.css">
+    <link rel="stylesheet" href="/task2/layout.css">
+    <link rel="stylesheet" href="/task2/components.css">
+    <link rel="stylesheet" href="/task2/pages.css">
+
+    <link rel="stylesheet" href="/task2/settings.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+    <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+
+<body>
+
+    <!-- ═══════════ TOAST ═══════════ -->
+    <div id="toast"></div>
+
+    <!-- ═══════════ MORE PAGE ═══════════ -->
+    <div class="page-content" id="morePage">
+
+        <h2 class="page-title">More</h2>
+
+        <div class="profile-card">
+            <div class="profile-left">
+                <div class="profile-avatar">👤</div>
+                <div>
+                    <div class="profile-name">
+                        <%= user ? user.username : "Guest User" %>
+                    </div>
+                    <div class="profile-sub">
+                        <%= user ? user.email : "Not signed in" %>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="more-grid">
+            <a href="/transactions" class="click-card">
+                <div class="more-card">📋 Transactions</div>
+            </a>
+            <a href="/scheduled" class="click-card more-card">
+                📅 Scheduled Txns
+            </a>
+            <a href="/budgets" class="click-card">
+                <div class="more-card">💼 Budgets</div>
+            </a>
+            <a href="/report" class="click-card more-card">
+                📊 Financial Report
+            </a>
+            <a href="/top-categories" class="click-card more-card">
+                🏆 Top Spending
+            </a>
+            <a href="/reminders" class="click-card more-card">
+                🔔 Reminders
+            </a>
+        </div>
+
+        <h3 class="section-title">Views</h3>
+
+        <div class="view-grid">
+            <div class="view-card" onclick="openCalendar()">Day</div>
+            <div class="view-card" onclick="openCalendar()">Calendar</div>
+            <a href="/frequency" class="view-card" style="text-decoration:none;">Frequency</a>
+            <input type="text" id="calendarPicker" style="display:none;">
+        </div>
+
+        <h3 class="section-title">Recent Transactions</h3>
+
+        <% if (!transactions || transactions.length===0) { %>
+            <div class="no-transactions">No transactions yet</div>
+            <% } else { %>
+                <% transactions.slice().reverse().forEach(function(t) { %>
+                    <a href="/edit-transaction/<%= t.id %>" class="click-card">
+                        <div class="transaction-card">
+                            <div>
+                                <div class="transaction-category">
+                                    <%= t.category %>
+                                </div>
+                                <div class="transaction-meta">
+                                    <%= t.date %> | <%= t.payment %>
+                                </div>
+                            </div>
+                            <div class="<%= t.type === 'expense' ? 'red' : 'green' %>">
+                                ₹<%= t.amount %>
+                            </div>
+                        </div>
+                    </a>
+                    <% }) %>
+                        <% } %>
+
+                            <h3 class="section-title">More options</h3>
+
+                            <div class="more-options">
+
+                                <div class="option-item" onclick="openSettings()">⚙ Settings</div>
+                                <div class="option-item" onclick="openRating()">⭐ Rate app</div>
+                                <div class="option-item" onclick="toggleFeedback()">💬 Query/feedback</div>
+
+                                <div id="feedbackBox" class="hidden-box">
+                                    <h3>Send Query / Feedback</h3>
+                                    <form action="/feedback" method="POST">
+                                        <input type="text" name="name" placeholder="Your Name">
+                                        <input type="email" name="email" placeholder="Your Email">
+                                        <select name="type">
+                                            <option>Question</option>
+                                            <option>Bug Report</option>
+                                            <option>Suggestion</option>
+                                        </select>
+                                        <textarea name="message" placeholder="Write your message"></textarea>
+                                        <button type="submit">Submit</button>
+                                    </form>
+                                </div>
+
+                                <div class="option-item" onclick="openFAQ()">❓ FAQs</div>
+                                <div class="option-item" onclick="openAbout()">ℹ About app</div>
+
+                                <% if(!user){ %>
+                                    <a href="/login" class="click-card">
+                                        <div class="option-item">➡ Sign in</div>
+                                    </a>
+                                    <% } else { %>
+                                        <a href="/logout" class="click-card">
+                                            <div class="option-item">🚪 Logout</div>
+                                        </a>
+                                        <% } %>
+
+                            </div>
+
+    </div><!-- end #morePage -->
+
+
+    <!-- ═══════════ SETTINGS PAGE ═══════════ -->
+    <div id="settingsPage" style="display:none;" class="page-content">
+
+        <h2 class="page-title">
+            <span onclick="closeSettings()" style="cursor:pointer;">⬅</span>
+            Settings
+        </h2>
+
+        <!-- Appearance -->
+        <h3 class="section-title">🎨 Appearance</h3>
+        <div class="settings-section">
+
+            <div class="settings-card">
+                <div>🌙 Dark Mode</div>
+                <input type="checkbox" id="darkToggle" class="toggle">
+            </div>
+
+            <div class="settings-card">
+                <div>⏰ Time Format</div>
+                <div id="timeFormat" class="time-pill" onclick="toggleTimeFormat()">12-hour</div>
+            </div>
+
+            <!-- CHOOSE CURRENCY -->
+            <div class="settings-card">
+                <div>💱 Currency</div>
+                <select id="currencySelect" class="currency-select" onchange="saveCurrency(this.value)">
+                    <option value="₹">₹ INR – Indian Rupee</option>
+                    <option value="$">$ USD – US Dollar</option>
+                    <option value="€">€ EUR – Euro</option>
+                    <option value="£">£ GBP – British Pound</option>
+                    <option value="¥">¥ JPY – Japanese Yen</option>
+                    <option value="₩">₩ KRW – Korean Won</option>
+                    <option value="A$">A$ AUD – Australian Dollar</option>
+                    <option value="C$">C$ CAD – Canadian Dollar</option>
+                    <option value="AED">AED – UAE Dirham</option>
+                    <option value="SGD">SGD – Singapore Dollar</option>
+                </select>
+            </div>
+
+        </div>
+
+        <!-- Notifications -->
+        <h3 class="section-title">🔔 Notifications</h3>
+        <div class="settings-card">
+            <div>
+                <div>Daily Reminder</div>
+                <small>Remind to log expenses</small>
+            </div>
+            <input type="checkbox" class="toggle">
+        </div>
+
+        <!-- Danger Zone -->
+        <h3 class="section-title" style="color:red;">⚠ Danger Zone</h3>
+        <div class="danger-card" onclick="deleteAllData()">
+            <div><strong>Delete All Data</strong></div>
+            <small>Start fresh, remove all transactions</small>
+        </div>
+
+    </div><!-- end #settingsPage -->
+
+
+    <!-- ═══════════ FAQ PAGE ═══════════ -->
+    <div id="faqPage" style="display:none;" class="page-content">
+
+        <h2 class="page-title">
+            <span onclick="closeFAQ()" style="cursor:pointer;">⬅</span>
+            FAQs
+        </h2>
+
+        <div class="settings-section">
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    How do I add a transaction?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Tap the <strong>+</strong> button at the bottom of the screen, fill in the amount, category, payment
+                    method and date, then hit Save.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    Can I edit or delete a transaction?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Yes! Tap any transaction from the list to open it in edit mode. You can update the details or delete
+                    it from there.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    How do I switch to dark mode?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Go to <strong>More → Settings → Appearance → Dark Mode</strong> and toggle the switch. Your
+                    preference is saved automatically.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    How do I change the currency?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Go to <strong>More → Settings → Appearance → Currency</strong> and pick your preferred currency from
+                    the dropdown. It will be saved for your next visit.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    How do I filter transactions by date?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    On the More page, tap <strong>Day</strong> or <strong>Calendar</strong> under Views, choose a date,
+                    and you'll see only transactions for that day.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    Where can I see my spending analysis?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Tap the <strong>Analysis</strong> tab in the bottom navigation bar. It shows charts breaking down
+                    your income vs. expenses by category and time.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    How do I view account balances?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Navigate to the <strong>Accounts</strong> tab. Balances for Cash, Bank, UPI, Credit, and Debit are
+                    tracked automatically based on your transactions.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    What happens when I delete all data?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    All your transactions and account balances are permanently reset to zero. This action <strong>cannot
+                        be undone</strong>, so be careful.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    Is my data stored on the cloud?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Currently, data is stored in-session on the server. It will reset if the server restarts. A
+                    persistent storage option is planned for a future update.
+                </div>
+            </div>
+
+            <div class="faq-item" onclick="toggleFAQ(this)">
+                <div class="faq-question">
+                    How do I send feedback or report a bug?
+                    <span class="faq-arrow">▼</span>
+                </div>
+                <div class="faq-answer">
+                    Go to <strong>More → Query/Feedback</strong>, fill in the form with your name, email, type of query,
+                    and message, then tap Submit.
+                </div>
+            </div>
+
+        </div>
+
+    </div><!-- end #faqPage -->
+
+
+    <!-- ═══════════ ABOUT PAGE ═══════════ -->
+    <div id="aboutPage" style="display:none;" class="page-content">
+
+        <h2 class="page-title">
+            <span onclick="closeAbout()" style="cursor:pointer;">⬅</span>
+            About App
+        </h2>
+
+        <div class="settings-section">
+
+            <!-- Hero -->
+            <div class="about-hero">
+                <div class="app-icon">💰</div>
+                <h2>Expense Tracker</h2>
+                <span class="version-badge">Version 1.0</span>
+            </div>
+
+            <!-- Description card -->
+            <div class="settings-card" style="flex-direction:column;align-items:flex-start;gap:8px;">
+                <p style="margin:0;font-size:14px;line-height:1.7;opacity:0.85;">
+                    Expense Tracker is a simple yet powerful personal finance manager that helps you stay on top of your
+                    daily income and spending. Log transactions in seconds, visualise your habits, and make smarter
+                    money decisions.
+                </p>
+            </div>
+
+            <!-- Features grid -->
+            <h3 class="section-title" style="margin-top:18px;">✨ Features</h3>
+            <div class="about-features">
+                <div class="about-feature-chip">📝<br>Add &amp; Edit<br>Transactions</div>
+                <div class="about-feature-chip">📊<br>Spending<br>Analysis</div>
+                <div class="about-feature-chip">🏦<br>Account<br>Balances</div>
+                <div class="about-feature-chip">🌙<br>Dark Mode</div>
+                <div class="about-feature-chip">💱<br>Multi-Currency<br>Support</div>
+                <div class="about-feature-chip">📅<br>Day / Calendar<br>View</div>
+            </div>
+
+            <!-- Info rows -->
+            <div class="settings-card" style="flex-direction:column;align-items:stretch;margin-top:18px;gap:0;">
+                <div class="about-info-row">
+                    <span>📦 Version</span><span>1.0.0</span>
+                </div>
+                <div class="about-info-row">
+                    <span>🛠 Built with</span><span>Node.js · Express · EJS</span>
+                </div>
+                <div class="about-info-row">
+                    <span>📧 Support</span><span>support@expensetracker.app</span>
+                </div>
+                <div class="about-info-row">
+                    <span>🔒 Privacy</span><span>Data stays on your session</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div><!-- end #aboutPage -->
+
+
+    <!-- ═══════════ RATING MODAL ═══════════ -->
+    <div id="ratingModal" class="rating-modal">
+        <div class="rating-box">
+            <h3>Rate our App ⭐</h3>
+            <div class="stars">
+                <span onclick="setRating(1)">⭐</span>
+                <span onclick="setRating(2)">⭐</span>
+                <span onclick="setRating(3)">⭐</span>
+                <span onclick="setRating(4)">⭐</span>
+                <span onclick="setRating(5)">⭐</span>
+            </div>
+            <textarea id="feedbackText" placeholder="Write your feedback..."></textarea>
+            <div class="rating-buttons">
+                <button onclick="submitRating()">Submit</button>
+                <button onclick="closeRating()">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script>
+
+        /* ══════════════════════════════════════
+           TOAST
+        ══════════════════════════════════════ */
+        function showToast(message, type = 'success') {
+            const toast = document.getElementById('toast');
+            toast.textContent = message;
+            toast.className = 'show ' + type;
+            clearTimeout(toast._timer);
+            toast._timer = setTimeout(() => {
+                toast.className = '';
+            }, 3000);
+        }
+
+        /* ══════════════════════════════════════
+           PAGE NAVIGATION
+        ══════════════════════════════════════ */
+        function openSettings() {
+            document.getElementById('morePage').style.display = 'none';
+            document.getElementById('settingsPage').style.display = 'block';
+        }
+        function closeSettings() {
+            document.getElementById('settingsPage').style.display = 'none';
+            document.getElementById('morePage').style.display = 'block';
+        }
+
+        function openFAQ() {
+            document.getElementById('morePage').style.display = 'none';
+            document.getElementById('faqPage').style.display = 'block';
+        }
+        function closeFAQ() {
+            document.getElementById('faqPage').style.display = 'none';
+            document.getElementById('morePage').style.display = 'block';
+        }
+
+        function openAbout() {
+            document.getElementById('morePage').style.display = 'none';
+            document.getElementById('aboutPage').style.display = 'block';
+        }
+        function closeAbout() {
+            document.getElementById('aboutPage').style.display = 'none';
+            document.getElementById('morePage').style.display = 'block';
+        }
+
+        /* ══════════════════════════════════════
+           FEEDBACK BOX
+        ══════════════════════════════════════ */
+        function toggleFeedback() {
+            const box = document.getElementById('feedbackBox');
+            box.style.display = box.style.display === 'block' ? 'none' : 'block';
+        }
+
+        /* ══════════════════════════════════════
+           CALENDAR (FLATPICKR)
+        ══════════════════════════════════════ */
+        const fp = flatpickr("#calendarPicker", {
+            disableMobile: "true",
+            theme: "dark",
+            onChange: function (selectedDates, dateStr) {
+                if (dateStr) window.location = '/day/' + dateStr;
+            }
+        });
+
+        function openCalendar() {
+            fp.open();
+        }
+
+        /* ══════════════════════════════════════
+           DARK MODE
+        ══════════════════════════════════════ */
+        const darkToggle = document.getElementById('darkToggle');
+        darkToggle?.addEventListener('change', function () {
+            document.body.classList.toggle('dark-mode');
+            localStorage.setItem('darkMode', this.checked);
+        });
+        if (localStorage.getItem('darkMode') === 'true') {
+            document.body.classList.add('dark-mode');
+            darkToggle.checked = true;
+        }
+
+        /* ══════════════════════════════════════
+           TIME FORMAT
+        ══════════════════════════════════════ */
+        function toggleTimeFormat() {
+            const pill = document.getElementById('timeFormat');
+            const is12 = pill.textContent.trim() === '12-hour';
+            pill.textContent = is12 ? '24-hour' : '12-hour';
+            localStorage.setItem('timeFormat', is12 ? '24' : '12');
+        }
+        (function () {
+            const saved = localStorage.getItem('timeFormat');
+            if (saved) {
+                document.getElementById('timeFormat').textContent = saved === '24' ? '24-hour' : '12-hour';
+            }
+        })();
+
+        /* ══════════════════════════════════════
+           CURRENCY
+        ══════════════════════════════════════ */
+        function saveCurrency(value) {
+            localStorage.setItem('currency', value);
+            showToast('Currency set to ' + value + ' ✅');
+        }
+        (function () {
+            const saved = localStorage.getItem('currency');
+            if (saved) {
+                const sel = document.getElementById('currencySelect');
+                for (let i = 0; i < sel.options.length; i++) {
+                    if (sel.options[i].value === saved) { sel.selectedIndex = i; break; }
+                }
+            }
+        })();
+
+        /* ══════════════════════════════════════
+           DELETE ALL DATA  (fetch + toast)
+        ══════════════════════════════════════ */
+        function deleteAllData() {
+            if (!confirm('⚠️ Are you sure you want to delete ALL transactions? This cannot be undone.')) {
+                return;
+            }
+            fetch('/delete-all')
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        showToast('🗑️ All data has been deleted successfully!', 'success');
+                    } else {
+                        showToast('❌ Something went wrong. Please try again.', 'error');
+                    }
+                })
+                .catch(() => {
+                    showToast('❌ Network error. Please try again.', 'error');
+                });
+        }
+
+        /* ══════════════════════════════════════
+           RATING MODAL
+        ══════════════════════════════════════ */
+        let ratingValue = 0;
+        function openRating() { document.getElementById('ratingModal').style.display = 'flex'; }
+        function closeRating() { document.getElementById('ratingModal').style.display = 'none'; }
+        function setRating(value) {
+            ratingValue = value;
+            document.querySelectorAll('.stars span').forEach((star, i) => {
+                star.style.opacity = i < value ? '1' : '0.3';
+            });
+        }
+        function submitRating() {
+            if (ratingValue === 0) { showToast('Please select a star rating ⭐', 'error'); return; }
+            showToast('Thanks for rating ' + ratingValue + ' ⭐  We appreciate it!', 'success');
+            document.getElementById('feedbackText').value = '';
+            ratingValue = 0;
+            closeRating();
+        }
+
+        /* ══════════════════════════════════════
+           FAQ ACCORDION
+        ══════════════════════════════════════ */
+        function toggleFAQ(item) {
+            item.classList.toggle('open');
+        }
+
+    </script>
+
+    <!-- Floating Add Button -->
+    <a href="/add-transaction" class="fab">+</a>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="/" class="nav-item"><i>🏠</i>Home</a>
+        <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+        <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+        <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+        <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+        <a href="/settings" class="nav-item active"><i>⚙</i>More</a>
+    </div>
+
+</body>
+
+</html>

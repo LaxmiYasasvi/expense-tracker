@@ -1,0 +1,25 @@
+/* placeholder layout.css */
+.page-content {
+  padding: 25px;
+  padding-bottom: 120px;
+}
+
+.top-header {
+  margin-bottom: 25px;
+}
+
+.hello-text {
+  font-size: 14px;
+  color: #9aa4b2;
+}
+
+.user-name {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}

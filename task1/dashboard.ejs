@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Dashboard</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/task2/base.css">
+  <link rel="stylesheet" href="/task2/layout.css">
+  <link rel="stylesheet" href="/task2/components.css">
+  <link rel="stylesheet" href="/task2/pages.css">
+
+  <link rel="stylesheet" href="/task2/dashboard.css">
+</head>
+
+<body>
+
+  <% let totalExpense=0; let totalIncome=0; transactions.forEach(t=> {
+    if (t.type === 'expense') totalExpense += t.amount;
+    if (t.type === 'income') totalIncome += t.amount;
+    });
+
+    let balance = totalIncome - totalExpense;
+    %>
+
+    <div class="page-content">
+
+      <!-- Top Header -->
+      <div class="top-header" style="display:flex; justify-content:space-between; align-items:center;">
+
+        <div>
+          <div class="hello-text">Hello 👋</div>
+          <div class="user-name">
+            <%= user ? user.username : "Guest" %>
+          </div>
+        </div>
+
+        <div>
+          <% if (!user) { %>
+            <a href="/login" class="auth-btn">Login</a>
+            <a href="/signup" class="auth-btn">Sign Up</a>
+            <% } else { %>
+              <a href="/logout" class="logout-btn">Logout</a>
+              <% } %>
+        </div>
+
+      </div>
+
+      <!-- Total Balance Card -->
+      <div class="total-balance-banner">
+        <small>THIS YEAR</small>
+        <div class="total-amount">₹<%= balance %>
+        </div>
+
+        <div class="balance-row">
+          <div class="balance-item">
+            <div class="balance-icon">↗</div>
+            <div class="balance-text">
+              <span>Spending</span>
+              <strong>₹<%= totalExpense %></strong>
+            </div>
+          </div>
+
+          <div class="balance-item">
+            <div class="balance-icon">↙</div>
+            <div class="balance-text">
+              <span>Income</span>
+              <strong>₹<%= totalIncome %></strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recent Transactions Header with Add Button -->
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+        <div class="section-title" style="margin-bottom: 0;">Recent Transactions</div>
+        <a href="/add-transaction"
+          style="text-decoration: none; background: #2faa5a; color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;">➕
+          Add</a>
+      </div>
+
+      <% if (!transactions || transactions.length===0) { %>
+        <div class="no-transactions">No transactions yet</div>
+        <% } else { %>
+          <% transactions.slice().reverse().forEach(t=> { %>
+            <a href="/edit-transaction/<%= t.id %>" class="transaction-link">
+              <div class="transaction-card">
+                <div>
+                  <div class="transaction-category">
+                    <%= t.category %>
+                  </div>
+                  <div class="transaction-meta">
+                    <%= t.date %> | <%= t.payment %>
+                  </div>
+                </div>
+                <div class="<%= t.type === 'expense' ? 'red' : 'green' %>">₹<%= t.amount %>
+                </div>
+              </div>
+            </a>
+            <% }) %>
+              <% } %>
+
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <a href="/" class="nav-item active"><i>🏠</i>Home</a>
+      <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+      <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+      <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+      <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+      <a href="/settings" class="nav-item"><i>⚙</i>More</a>
+    </div>
+
+</body>
+
+</html>

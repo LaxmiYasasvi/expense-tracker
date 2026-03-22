@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Analysis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/task2/base.css">
+  <link rel="stylesheet" href="/task2/layout.css">
+  <link rel="stylesheet" href="/task2/components.css">
+  <link rel="stylesheet" href="/task2/pages.css">
+  <link rel="stylesheet" href="/task2/analysis.css">
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+</head>
+
+<body>
+
+  <div class="page-content">
+
+    <h2 class="page-title">Analysis</h2>
+
+    <!-- LOADING STATE -->
+    <div id="loadingState" class="empty-state">
+      <span class="es-icon">⏳</span>Loading data…
+    </div>
+
+    <!-- MAIN CONTENT (hidden until data loads) -->
+    <div id="mainContent" style="display:none;">
+
+      <!-- SUMMARY CARDS -->
+      <div class="an-summary">
+        <div class="an-card">
+          <div class="an-card-label">Spending</div>
+          <div class="an-card-value red" id="sumSpending">₹0.00</div>
+        </div>
+        <div class="an-card">
+          <div class="an-card-label">Income</div>
+          <div class="an-card-value green" id="sumIncome">₹0.00</div>
+        </div>
+        <div class="an-card">
+          <div class="an-card-label">Balance</div>
+          <div class="an-card-value green" id="sumBalance">₹0.00</div>
+        </div>
+      </div>
+
+      <!-- CATEGORY BREAKDOWN -->
+      <h3 class="section-title">📂 Category Breakdown</h3>
+      <div id="categoryList">
+        <div class="empty-state">
+          <span class="es-icon">📊</span>No spending data yet
+        </div>
+      </div>
+
+      <!-- STATS TABLE -->
+      <h3 class="section-title">📋 Stats</h3>
+      <div class="stats-box">
+        <div class="stats-row">
+          <span>Total Transactions</span>
+          <span class="stat-val" id="statTxCount">0</span>
+        </div>
+        <div class="stats-row">
+          <span>Avg Spending / Day</span>
+          <span class="stat-val" id="statAvgSpend">₹0.00</span>
+        </div>
+        <div class="stats-row">
+          <span>Avg per Transaction</span>
+          <span class="stat-val" id="statAvgTx">₹0.00</span>
+        </div>
+        <div class="stats-row">
+          <span>Avg Income / Day</span>
+          <span class="stat-val" id="statAvgIncome">₹0.00</span>
+        </div>
+      </div>
+
+      <!-- TIME FILTER -->
+      <div class="time-filter">
+        <div class="tf-btn" id="tf-week" onclick="setFilter('week')">Week</div>
+        <div class="tf-btn active" id="tf-month" onclick="setFilter('month')">Month</div>
+        <div class="tf-btn" id="tf-year" onclick="setFilter('year')">Year</div>
+      </div>
+      <p class="filter-label" id="filterLabel"></p>
+
+      <!-- METRIC / ANALYTICS CARDS -->
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-icon">💰</div>
+          <div class="metric-label">Savings Rate</div>
+          <div class="metric-value" id="metSavings">0%</div>
+          <div class="metric-sub">(Income − Exp) / Income × 100</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">📈</div>
+          <div class="metric-label">Net Margin</div>
+          <div class="metric-value" id="metNetMargin">₹0.00</div>
+          <div class="metric-sub">Income − Expenses</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">⚡</div>
+          <div class="metric-label">Daily Velocity</div>
+          <div class="metric-value" id="metDailyVel">₹0.00</div>
+          <div class="metric-sub">Total Expenses / Days</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-icon">🔺</div>
+          <div class="metric-label">Peak Expense</div>
+          <div class="metric-value" id="metPeakExp">₹0.00</div>
+          <div class="metric-sub">Highest single expense</div>
+        </div>
+      </div>
+
+      <!-- SPENDING TRENDS CHART -->
+      <div class="chart-wrap">
+        <div class="chart-header">
+          <div class="chart-title">📉 Spending Trends</div>
+          <div class="chart-legend">
+            <span><span class="legend-dot" style="background:#ff4d4d"></span>Expense</span>
+            <span><span class="legend-dot" style="background:#2faa5a"></span>Income</span>
+          </div>
+        </div>
+        <canvas id="spendingChart"></canvas>
+      </div>
+
+    </div><!-- /#mainContent -->
+
+  </div><!-- /.page-content -->
+
+  <!-- Floating Button -->
+  <a href="/add-transaction" class="fab">+</a>
+
+  <!-- Bottom Navigation -->
+  <div class="bottom-nav">
+    <a href="/" class="nav-item"><i>🏠</i>Home</a>
+    <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+    <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+    <a href="/analysis" class="nav-item active"><i>📊</i>Insights</a>
+    <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+    <a href="/settings" class="nav-item"><i>⚙</i>More</a>
+  </div>
+
+  <script>
+    /* ════════════════════════════════════════════════════
+       ALL_TX is populated via fetch() from /api/transactions
+       — no EJS template injection, no parse errors
+    ════════════════════════════════════════════════════ */
+    var ALL_TX = [];
+    var CUR = localStorage.getItem('currency') || '₹';
+    var activeFilter = 'month';
+    var chartInst = null;
+
+    var MONTH_ORDER = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+    /* ────────────────────────────────────────────────────
+       DATE HELPERS
+       "YYYY-MM-DD" → local Date (no UTC midnight shift)
+    ──────────────────────────────────────────────────── */
+    function parseLocalDate(str) {
+      if (!str) return null;
+      var p = str.split('-');
+      if (p.length !== 3) return null;
+      var y = parseInt(p[0], 10);
+      var m = parseInt(p[1], 10) - 1;
+      var d = parseInt(p[2], 10);
+      if (isNaN(y) || isNaN(m) || isNaN(d)) return null;
+      return new Date(y, m, d);          /* local midnight */
+    }
+
+    function todayMidnight() {
+      var n = new Date();
+      return new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    }
+
+    /* ────────────────────────────────────────────────────
+       FILTER
+    ──────────────────────────────────────────────────── */
+    function getFiltered(filter) {
+      var now = todayMidnight();
+      var year = now.getFullYear();
+      var mon = now.getMonth();
+      var ms7 = 7 * 24 * 60 * 60 * 1000;
+
+      var result = [];
+      for (var i = 0; i < ALL_TX.length; i++) {
+        var t = ALL_TX[i];
+        var d = parseLocalDate(t.date);
+        if (!d) continue;
+
+        if (filter === 'week' && (now - d) >= 0 && (now - d) < ms7) result.push(t);
+        if (filter === 'month' && d.getFullYear() === year && d.getMonth() === mon) result.push(t);
+        if (filter === 'year' && d.getFullYear() === year) result.push(t);
+      }
+      return result;
+    }
+
+    function daysInPeriod(filter) {
+      if (filter === 'week') return 7;
+      if (filter === 'year') return 365;
+      /* month: real days in current month */
+      var n = new Date();
+      return new Date(n.getFullYear(), n.getMonth() + 1, 0).getDate();
+    }
+
+    function getFilterLabel(filter) {
+      var n = new Date();
+      var opts = { day: 'numeric', month: 'short' };
+      if (filter === 'week') {
+        var from = new Date(todayMidnight());
+        from.setDate(from.getDate() - 6);
+        return from.toLocaleDateString('en-IN', opts) + '  –  ' +
+          n.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+      }
+      if (filter === 'month') return n.toLocaleDateString('en-IN', { month: 'long', year: 'numeric' });
+      if (filter === 'year') return String(n.getFullYear());
+      return '';
+    }
+
+    /* ────────────────────────────────────────────────────
+       CHART
+    ──────────────────────────────────────────────────── */
+    function buildChartData(txList, filter) {
+      var expB = {}, incB = {};
+      for (var i = 0; i < txList.length; i++) {
+        var t = txList[i];
+        var d = parseLocalDate(t.date);
+        if (!d) continue;
+        var key = (filter === 'year')
+          ? MONTH_ORDER[d.getMonth()]
+          : String(d.getDate()).padStart(2, '0');
+        var amt = parseFloat(t.amount) || 0;
+        expB[key] = (expB[key] || 0) + (t.type === 'expense' ? amt : 0);
+        incB[key] = (incB[key] || 0) + (t.type === 'income' ? amt : 0);
+      }
+
+      /* merge keys */
+      var keySet = {};
+      Object.keys(expB).forEach(function (k) { keySet[k] = 1; });
+      Object.keys(incB).forEach(function (k) { keySet[k] = 1; });
+      var keys = Object.keys(keySet);
+
+      if (filter === 'year') {
+        keys.sort(function (a, b) { return MONTH_ORDER.indexOf(a) - MONTH_ORDER.indexOf(b); });
+      } else {
+        keys.sort(function (a, b) { return parseInt(a, 10) - parseInt(b, 10); });
+      }
+
+      return {
+        labels: keys,
+        expenses: keys.map(function (k) { return expB[k] || 0; }),
+        incomes: keys.map(function (k) { return incB[k] || 0; })
+      };
+    }
+
+    function renderChart(txList, filter) {
+      var canvas = document.getElementById('spendingChart');
+      var ctx2 = canvas.getContext('2d');
+
+      if (chartInst) { chartInst.destroy(); chartInst = null; }
+
+      var data = buildChartData(txList, filter);
+
+      if (data.labels.length === 0) {
+        ctx2.clearRect(0, 0, canvas.width, canvas.height);
+        return;
+      }
+
+      chartInst = new Chart(ctx2, {
+        type: 'bar',
+        data: {
+          labels: data.labels,
+          datasets: [
+            {
+              label: 'Expense',
+              data: data.expenses,
+              backgroundColor: 'rgba(255,77,77,0.82)',
+              borderRadius: 6,
+              borderSkipped: false
+            },
+            {
+              label: 'Income',
+              data: data.incomes,
+              backgroundColor: 'rgba(47,170,90,0.82)',
+              borderRadius: 6,
+              borderSkipped: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#121a2b',
+              titleColor: '#9aa4b2',
+              bodyColor: '#ffffff',
+              borderColor: '#263046',
+              borderWidth: 1,
+              padding: 10,
+              callbacks: {
+                label: function (item) {
+                  return ' ' + item.dataset.label + ': ' + CUR + parseFloat(item.parsed.y).toFixed(2);
+                }
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: '#9aa4b2', font: { size: 11 } },
+              grid: { color: 'rgba(38,48,70,0.6)' }
+            },
+            y: {
+              beginAtZero: true,
+              ticks: {
+                color: '#9aa4b2',
+                font: { size: 11 },
+                callback: function (v) { return CUR + v; }
+              },
+              grid: { color: 'rgba(38,48,70,0.6)' }
+            }
+          }
+        }
+      });
+    }
+
+    /* ────────────────────────────────────────────────────
+       CATEGORY BREAKDOWN
+    ──────────────────────────────────────────────────── */
+    var CAT_ICONS = {
+      food: '🍔', restaurant: '🍔', eat: '🍔', snack: '🍔',
+      lunch: '🍔', dinner: '🍔', breakfast: '🍔',
+      transport: '🚗', travel: '✈️', fuel: '⛽', petrol: '⛽',
+      cab: '🚕', bus: '🚌', auto: '🛺', uber: '�',
+      shopping: '🛍️', clothes: '👗', fashion: '👗',
+      grocery: '🛒', groceries: '🛒',
+      health: '🏥', medicine: '💊', doctor: '🏥', hospital: '🏥',
+      entertainment: '🎬', movies: '🎬', fun: '🎉', games: '🎮',
+      bills: '💡', electricity: '💡', rent: '🏠', house: '🏠',
+      education: '📚', school: '📚', college: '📚', fees: '📚',
+      salary: '💵', income: '💵', freelance: '💼',
+      gym: '💪', fitness: '💪', sports: '⚽',
+      savings: '🏦', investment: '📊'
+    };
+
+    function getCatIcon(cat) {
+      var c = (cat || '').toLowerCase();
+      var k = Object.keys(CAT_ICONS);
+      for (var i = 0; i < k.length; i++) {
+        if (c.indexOf(k[i]) !== -1) return CAT_ICONS[k[i]];
+      }
+      return '💸';
+    }
+
+    function renderCategories(txList) {
+      var catMap = {};
+      for (var i = 0; i < txList.length; i++) {
+        var t = txList[i];
+        if (t.type !== 'expense') continue;
+        catMap[t.category] = (catMap[t.category] || 0) + (parseFloat(t.amount) || 0);
+      }
+
+      var el = document.getElementById('categoryList');
+      var cats = Object.keys(catMap);
+
+      if (cats.length === 0) {
+        el.innerHTML = '<div class="empty-state"><span class="es-icon">📊</span>No spending data for this period</div>';
+        return;
+      }
+
+      var maxVal = 0;
+      cats.forEach(function (k) { if (catMap[k] > maxVal) maxVal = catMap[k]; });
+      cats.sort(function (a, b) { return catMap[b] - catMap[a]; });
+
+      el.innerHTML = cats.map(function (cat) {
+        var amt = catMap[cat];
+        var pct = maxVal > 0 ? ((amt / maxVal) * 100).toFixed(1) : 0;
+        return '<div class="cat-row">'
+          + '<div class="cat-icon">' + getCatIcon(cat) + '</div>'
+          + '<div class="cat-bar-wrap">'
+          + '<div class="cat-bar-label">'
+          + '<span>' + cat + '</span>'
+          + '<span class="red">' + CUR + amt.toFixed(2) + '</span>'
+          + '</div>'
+          + '<div class="cat-bar-track">'
+          + '<div class="cat-bar-fill" style="width:' + pct + '%"></div>'
+          + '</div>'
+          + '</div>'
+          + '</div>';
+      }).join('');
+    }
+
+    /* ────────────────────────────────────────────────────
+       MAIN UPDATE
+    ──────────────────────────────────────────────────── */
+    function fmt(n) { return (parseFloat(n) || 0).toFixed(2); }
+
+    function updateDashboard(filter) {
+      var txList = getFiltered(filter);
+      var days = daysInPeriod(filter);
+
+      var totalExp = 0, totalInc = 0, expCount = 0, peakExp = 0;
+      for (var i = 0; i < txList.length; i++) {
+        var t = txList[i];
+        var amt = parseFloat(t.amount) || 0;
+        if (t.type === 'expense') {
+          totalExp += amt;
+          expCount++;
+          if (amt > peakExp) peakExp = amt;
+        }
+        if (t.type === 'income') {
+          totalInc += amt;
+        }
+      }
+
+      var balance = totalInc - totalExp;
+      var savingsRate = totalInc > 0 ? ((totalInc - totalExp) / totalInc * 100) : 0;
+      var netMargin = totalInc - totalExp;
+      var dailyVel = days > 0 ? (totalExp / days) : 0;
+      var avgSpend = days > 0 ? (totalExp / days) : 0;
+      var avgPerTx = expCount > 0 ? (totalExp / expCount) : 0;
+      var avgInc = days > 0 ? (totalInc / days) : 0;
+
+      /* Summary */
+      document.getElementById('sumSpending').textContent = CUR + fmt(totalExp);
+      document.getElementById('sumIncome').textContent = CUR + fmt(totalInc);
+      var balEl = document.getElementById('sumBalance');
+      balEl.textContent = CUR + fmt(Math.abs(balance));
+      balEl.className = 'an-card-value ' + (balance >= 0 ? 'green' : 'red');
+
+      /* Stats */
+      document.getElementById('statTxCount').textContent = txList.length;
+      document.getElementById('statAvgSpend').textContent = CUR + fmt(avgSpend);
+      document.getElementById('statAvgTx').textContent = CUR + fmt(avgPerTx);
+      document.getElementById('statAvgIncome').textContent = CUR + fmt(avgInc);
+
+      /* Metrics */
+      var srEl = document.getElementById('metSavings');
+      srEl.textContent = savingsRate.toFixed(1) + '%';
+      srEl.style.color = savingsRate >= 0 ? '#2faa5a' : '#ff4d4d';
+
+      var nmEl = document.getElementById('metNetMargin');
+      nmEl.textContent = CUR + fmt(Math.abs(netMargin));
+      nmEl.style.color = netMargin >= 0 ? '#2faa5a' : '#ff4d4d';
+
+      document.getElementById('metDailyVel').textContent = CUR + fmt(dailyVel);
+      document.getElementById('metPeakExp').textContent = CUR + fmt(peakExp);
+
+      /* Filter label */
+      document.getElementById('filterLabel').textContent = getFilterLabel(filter);
+
+      /* Category */
+      renderCategories(txList);
+
+      /* Chart */
+      renderChart(txList, filter);
+    }
+
+    /* ────────────────────────────────────────────────────
+       FILTER TOGGLE
+    ──────────────────────────────────────────────────── */
+    function setFilter(filter) {
+      activeFilter = filter;
+      ['week', 'month', 'year'].forEach(function (f) {
+        document.getElementById('tf-' + f).classList.toggle('active', f === filter);
+      });
+      updateDashboard(filter);
+    }
+
+    /* ────────────────────────────────────────────────────
+       BOOT — fetch transactions from API then render
+    ──────────────────────────────────────────────────── */
+    fetch('/api/transactions')
+      .then(function (res) {
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        return res.json();
+      })
+      .then(function (data) {
+        ALL_TX = data.transactions || [];
+        document.getElementById('loadingState').style.display = 'none';
+        document.getElementById('mainContent').style.display = 'block';
+        updateDashboard('month');
+      })
+      .catch(function (err) {
+        document.getElementById('loadingState').innerHTML =
+          '<span class="es-icon">⚠️</span>Could not load data. Please refresh the page.<br><small>' + err.message + '</small>';
+      });
+  </script>
+
+</body>
+
+</html>

@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Login</title>
+  <link rel="stylesheet" href="/task2/pages.css">
+</head>
+
+<body>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Welcome Back</h2>
+      <div class="auth-sub">Sign in to your account</div>
+
+      <% if (error) { %>
+        <div
+          style="background: rgba(255,100,100,0.1); border:1px solid #ff4d4d; color:#ff4d4d; padding:10px; border-radius:8px; margin: 15px 0; font-size:14px; text-align:center;">
+          <%= error %>
+        </div>
+        <% } %>
+
+          <form method="POST" action="/login">
+            <input type="email" name="email" placeholder="Email" class="auth-input" required>
+            <input type="password" name="password" placeholder="Password" class="auth-input" required>
+
+            <button type="submit" class="auth-btn-main">Sign In</button>
+          </form>
+
+          <a href="/signup" class="auth-link">
+            Don't have an account? Sign up
+          </a>
+    </div>
+  </div>
+
+</body>
+
+</html>

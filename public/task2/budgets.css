@@ -1,0 +1,454 @@
+/* ═══════════════════════════════════════════
+   BUDGET CENTER — budgets.css
+   Linked from views/budgets.ejs
+═══════════════════════════════════════════ */
+
+/* ── PAGE TITLE ──────────────────────────── */
+.budget-page-title {
+    font-size: 22px;
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* ── OVERALL USAGE BANNER ────────────────── */
+.overall-banner {
+    background: linear-gradient(135deg, #1e3a5f, #0f2944);
+    border: 1px solid #263046;
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 24px;
+}
+
+.overall-banner-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.overall-banner-label {
+    font-size: 13px;
+    color: #9aa4b2;
+    font-weight: 500;
+}
+
+.overall-banner-pct {
+    font-size: 26px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.overall-banner-amounts {
+    font-size: 12px;
+    color: #9aa4b2;
+    margin-bottom: 12px;
+}
+
+.overall-track {
+    height: 10px;
+    background: #1a2235;
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.overall-fill {
+    height: 100%;
+    border-radius: 6px;
+    background: linear-gradient(90deg, #2faa5a, #22c55e);
+    transition: width 0.5s ease;
+    min-width: 0%;
+    max-width: 100%;
+}
+
+.overall-fill.warn {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.overall-fill.danger {
+    background: linear-gradient(90deg, #ef4444, #ff4d4d);
+}
+
+/* ── SECTION HEADER ──────────────────────── */
+.budget-section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+}
+
+.budget-section-title {
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.add-budget-btn {
+    width: 36px;
+    height: 36px;
+    background: #2faa5a;
+    border: none;
+    border-radius: 50%;
+    color: #fff;
+    font-size: 22px;
+    line-height: 1;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s, background 0.2s;
+}
+
+.add-budget-btn:hover {
+    transform: scale(1.1);
+    background: #22c55e;
+}
+
+/* ── BUDGET CARDS ────────────────────────── */
+.budget-cards {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-bottom: 30px;
+}
+
+.budget-card {
+    background: #1e2636;
+    border: 1px solid #263046;
+    border-radius: 18px;
+    padding: 18px;
+    position: relative;
+    overflow: hidden;
+}
+
+.budget-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 14px;
+}
+
+.budget-card-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.budget-cat-icon {
+    width: 42px;
+    height: 42px;
+    background: #2a344a;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+}
+
+.budget-cat-name {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.budget-period {
+    font-size: 12px;
+    color: #9aa4b2;
+    margin-top: 2px;
+}
+
+.budget-card-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 6px;
+}
+
+/* Status chip */
+.budget-status {
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.status-safe {
+    background: rgba(47, 170, 90, 0.18);
+    color: #2faa5a;
+}
+
+.status-warn {
+    background: rgba(245, 158, 11, 0.18);
+    color: #f59e0b;
+}
+
+.status-danger {
+    background: rgba(239, 68, 68, 0.18);
+    color: #ef4444;
+}
+
+/* Delete button */
+.delete-budget-btn {
+    background: none;
+    border: none;
+    color: #4b5563;
+    font-size: 16px;
+    cursor: pointer;
+    padding: 2px 4px;
+    border-radius: 4px;
+    transition: color 0.2s;
+    line-height: 1;
+}
+
+.delete-budget-btn:hover {
+    color: #ef4444;
+}
+
+/* Amount row */
+.budget-amounts {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    margin-bottom: 10px;
+    color: #9aa4b2;
+}
+
+.budget-spent-label {
+    color: #ff4d4d;
+    font-weight: 600;
+}
+
+.budget-remain-label {
+    color: #2faa5a;
+    font-weight: 600;
+}
+
+/* Linear progress bar */
+.budget-track {
+    height: 8px;
+    background: #2a344a;
+    border-radius: 5px;
+    overflow: hidden;
+    margin-bottom: 8px;
+}
+
+.budget-fill {
+    height: 100%;
+    border-radius: 5px;
+    background: linear-gradient(90deg, #2faa5a, #22c55e);
+    transition: width 0.5s ease;
+    min-width: 0;
+    max-width: 100%;
+}
+
+.budget-fill.warn {
+    background: linear-gradient(90deg, #f59e0b, #fbbf24);
+}
+
+.budget-fill.danger {
+    background: linear-gradient(90deg, #ef4444, #ff4d4d);
+}
+
+.budget-pct-row {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #9aa4b2;
+}
+
+/* ── EMPTY STATE ─────────────────────────── */
+.budget-empty {
+    text-align: center;
+    padding: 50px 20px;
+    color: #7c8798;
+    font-size: 14px;
+}
+
+.budget-empty-icon {
+    font-size: 48px;
+    display: block;
+    margin-bottom: 14px;
+}
+
+.budget-empty p {
+    margin-bottom: 6px;
+}
+
+/* ── MODAL OVERLAY ───────────────────────── */
+.bmodal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.65);
+    z-index: 500;
+    justify-content: center;
+    align-items: flex-end;
+}
+
+.bmodal-overlay.open {
+    display: flex;
+}
+
+.bmodal-box {
+    background: #131e2e;
+    border-radius: 24px 24px 0 0;
+    padding: 28px 24px 36px;
+    width: 100%;
+    max-width: 480px;
+    animation: slideUp 0.3s ease;
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(60px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.bmodal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 22px;
+}
+
+.bmodal-title {
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.bmodal-close {
+    background: #1e2636;
+    border: none;
+    color: #9aa4b2;
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.bmodal-close:hover {
+    color: #fff;
+}
+
+/* Form fields inside modal */
+.bform-group {
+    margin-bottom: 18px;
+}
+
+.bform-label {
+    display: block;
+    font-size: 13px;
+    color: #9aa4b2;
+    margin-bottom: 8px;
+    font-weight: 500;
+}
+
+.bform-input,
+.bform-select {
+    width: 100%;
+    padding: 14px;
+    background: #1e2636;
+    border: 1px solid #263046;
+    border-radius: 12px;
+    color: #fff;
+    font-size: 15px;
+    outline: none;
+    transition: border-color 0.2s;
+    box-sizing: border-box;
+}
+
+.bform-input:focus,
+.bform-select:focus {
+    border-color: #2faa5a;
+}
+
+.bform-select option {
+    background: #1e2636;
+}
+
+/* Category chip grid */
+.cat-chip-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.cat-chip {
+    padding: 8px 14px;
+    background: #1e2636;
+    border: 1px solid #263046;
+    border-radius: 20px;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s;
+    user-select: none;
+    white-space: nowrap;
+}
+
+.cat-chip.selected {
+    background: #2faa5a;
+    border-color: #2faa5a;
+    color: #fff;
+    font-weight: 600;
+}
+
+.bsave-btn {
+    width: 100%;
+    padding: 16px;
+    background: #2faa5a;
+    border: none;
+    border-radius: 14px;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    margin-top: 6px;
+    transition: background 0.2s;
+}
+
+.bsave-btn:hover {
+    background: #22c55e;
+}
+
+/* ── TOAST ───────────────────────────────── */
+#btoast {
+    position: fixed;
+    bottom: 90px;
+    left: 50%;
+    transform: translateX(-50%) translateY(10px);
+    background: #1f2937;
+    color: #fff;
+    padding: 11px 22px;
+    border-radius: 30px;
+    font-size: 13px;
+    font-weight: 500;
+    opacity: 0;
+    pointer-events: none;
+    z-index: 9999;
+    transition: opacity 0.3s, transform 0.3s;
+    white-space: nowrap;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.4);
+}
+
+#btoast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+#btoast.success {
+    border-left: 4px solid #22c55e;
+}
+
+#btoast.error {
+    border-left: 4px solid #ef4444;
+}

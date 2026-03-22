@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>
+    <%= (typeof transaction !=='undefined' && transaction) ? 'Edit' : 'Add' %> Transaction
+  </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/task2/base.css">
+  <link rel="stylesheet" href="/task2/layout.css">
+  <link rel="stylesheet" href="/task2/components.css">
+  <link rel="stylesheet" href="/task2/pages.css">
+</head>
+
+<body>
+
+  <% if (typeof showLoginModal !=='undefined' && showLoginModal) { %>
+    <div class="modal-overlay">
+      <div class="modal-box">
+        <div class="modal-icon">!</div>
+        <h3>Login Required</h3>
+        <p>You must log in to add a transaction.</p>
+        <div class="modal-actions">
+          <button onclick="closeModal()" class="cancel-btn">Cancel</button>
+          <a href="/login" class="signin-btn">Sign In</a>
+        </div>
+      </div>
+    </div>
+    <script>
+      function closeModal() {
+        var modal = document.querySelector('.modal-overlay');
+        if (modal) modal.style.display = 'none';
+      }
+    </script>
+    <% } %>
+
+      <div class="add-container">
+
+        <div class="add-header">
+          <a href="/" class="back-btn">←</a>
+          <h2>
+            <% if (typeof transaction !=='undefined' && transaction) { %>
+              Edit Transaction
+              <% } else { %>
+                Add Transaction
+                <% } %>
+          </h2>
+        </div>
+
+        <% var isEdit=(typeof transaction !=='undefined' && transaction); var formAction=isEdit ? '/update-transaction/'
+          + transaction.id : '/add-transaction' ; %>
+
+          <form method="POST" action="<%= formAction %>">
+
+            <!-- Hidden Type -->
+            <input type="hidden" name="type" id="transactionType" value="<%= isEdit ? transaction.type : 'expense' %>">
+
+            <!-- Tabs -->
+            <div class="type-tabs">
+              <button type="button" class="tab <%= (!isEdit || transaction.type === 'expense') ? 'active' : '' %>"
+                onclick="setType('expense', this)">Expense</button>
+              <button type="button" class="tab <%= (isEdit && transaction.type === 'income') ? 'active' : '' %>"
+                onclick="setType('income', this)">Income</button>
+              <button type="button" class="tab <%= (isEdit && transaction.type === 'transfer') ? 'active' : '' %>"
+                onclick="setType('transfer', this)">Transfer</button>
+            </div>
+
+            <!-- Date & Time -->
+            <div class="form-group-row">
+              <div class="form-group">
+                <label>Date</label>
+                <input type="date" name="date" id="dateInput" value="<%= isEdit ? transaction.date : '' %>" required>
+              </div>
+              <div class="form-group">
+                <label>Time</label>
+                <input type="time" name="time" id="timeInput" value="<%= isEdit ? transaction.time : '' %>" required>
+              </div>
+            </div>
+
+            <!-- Amount -->
+            <div class="form-group">
+              <label>Amount</label>
+              <input type="number" name="amount" placeholder="₹ 0" value="<%= isEdit ? transaction.amount : '' %>"
+                required>
+            </div>
+
+            <!-- Category -->
+            <div class="form-group">
+              <label>Category</label>
+              <input type="hidden" name="category" id="categoryInput"
+                value="<%= isEdit ? transaction.category : 'Others' %>">
+              <div class="category-list">
+                <% var currentCat=isEdit ? transaction.category : 'Others' ; var categories=['Food', 'Groceries'
+                  , 'Transport' , 'Shopping' , 'Bills' , 'Health' , 'Education' , 'Entertainment' , 'Salary'
+                  , 'Freelance' , 'Others' ]; %>
+                  <% categories.forEach(function(cat) { %>
+                    <span onclick="selectCategory(this)" class="<%= currentCat === cat ? 'active-cat' : '' %>">
+                      <%= cat %>
+                    </span>
+                    <% }); %>
+              </div>
+            </div>
+
+            <!-- Payment -->
+            <div class="form-group">
+              <label>Payment Mode</label>
+              <select name="payment" required>
+                <% var currentPay=isEdit ? transaction.payment : 'Cash' ; %>
+                  <option value="Cash" <%=currentPay==='Cash' ? 'selected' : '' %>>Cash</option>
+                  <option value="Bank Account" <%=currentPay==='Bank Account' ? 'selected' : '' %>>Bank Account</option>
+                  <option value="UPI" <%=currentPay==='UPI' ? 'selected' : '' %>>UPI</option>
+                  <option value="Credit Card" <%=currentPay==='Credit Card' ? 'selected' : '' %>>Credit Card</option>
+                  <option value="Debit Card" <%=currentPay==='Debit Card' ? 'selected' : '' %>>Debit Card</option>
+              </select>
+            </div>
+
+            <!-- Note -->
+            <div class="form-group">
+              <label>Note</label>
+              <input type="text" name="note" placeholder="Write a note" value="<%= isEdit ? transaction.note : '' %>">
+            </div>
+
+            <button type="submit" class="save-btn">
+              💾 <%= isEdit ? 'Update Transaction' : 'Save Transaction' %>
+            </button>
+
+            <% if (isEdit) { %>
+              <a href="/" style="display:block;text-align:center;margin-top:14px;color:#ff4d4d;font-size:14px;">
+                ✕ Cancel Edit
+              </a>
+              <% } %>
+
+          </form>
+
+      </div>
+
+      <script>
+        function setType(type, btn) {
+          document.getElementById('transactionType').value = type;
+          document.querySelectorAll('.tab').forEach(function (tab) {
+            tab.classList.remove('active');
+          });
+          btn.classList.add('active');
+        }
+
+        function selectCategory(element) {
+          document.querySelectorAll('.category-list span').forEach(function (span) {
+            span.classList.remove('active-cat');
+          });
+          element.classList.add('active-cat');
+          document.getElementById('categoryInput').value = element.innerText.trim();
+        }
+
+  // Only pre-fill date/time for NEW transactions (not edit)
+  <% if (!isEdit) { %>
+  var now = new Date();
+          var year = now.getFullYear();
+          var month = String(now.getMonth() + 1).padStart(2, '0');
+          var day = String(now.getDate()).padStart(2, '0');
+          document.getElementById('dateInput').value = year + '-' + month + '-' + day;
+
+          var hours = String(now.getHours()).padStart(2, '0');
+          var minutes = String(now.getMinutes()).padStart(2, '0');
+          document.getElementById('timeInput').value = hours + ':' + minutes;
+  <% } %>
+      </script>
+
+      <div class="bottom-nav">
+        <a href="/" class="nav-item"><i>🏠</i>Home</a>
+        <a href="/add-transaction" class="nav-item active"><i>📋</i>Transactions</a>
+        <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+        <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+        <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+        <a href="/settings" class="nav-item"><i>⚙</i>More</a>
+      </div>
+
+</body>
+
+</html>

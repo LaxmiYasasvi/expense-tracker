@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Budget Center</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/task2/base.css">
+    <link rel="stylesheet" href="/task2/layout.css">
+    <link rel="stylesheet" href="/task2/components.css">
+    <link rel="stylesheet" href="/task2/pages.css">
+    <link rel="stylesheet" href="/task2/budgets.css">
+</head>
+
+<body>
+
+    <!-- Toast -->
+    <div id="btoast"></div>
+
+    <!-- ══════════════════ CREATE BUDGET MODAL ══════════════════ -->
+    <div class="bmodal-overlay" id="budgetModal">
+        <div class="bmodal-box">
+
+            <div class="bmodal-header">
+                <span class="bmodal-title">💼 New Budget</span>
+                <button class="bmodal-close" onclick="closeModal()">✕</button>
+            </div>
+
+            <!-- Category chips -->
+            <div class="bform-group">
+                <label class="bform-label">Category</label>
+                <div class="cat-chip-grid" id="catChips">
+                    <span class="cat-chip" onclick="selectCat(this)">🍔 Food</span>
+                    <span class="cat-chip" onclick="selectCat(this)">🚗 Transport</span>
+                    <span class="cat-chip" onclick="selectCat(this)">🛍️ Shopping</span>
+                    <span class="cat-chip" onclick="selectCat(this)">💡 Bills</span>
+                    <span class="cat-chip" onclick="selectCat(this)">🎬 Entertainment</span>
+                    <span class="cat-chip" onclick="selectCat(this)">🏥 Health</span>
+                    <span class="cat-chip" onclick="selectCat(this)">📚 Education</span>
+                    <span class="cat-chip" onclick="selectCat(this)">💸 Others</span>
+                </div>
+                <input type="hidden" id="modalCategory" value="">
+            </div>
+
+            <!-- Budget Amount -->
+            <div class="bform-group">
+                <label class="bform-label">Budget Amount (monthly)</label>
+                <input type="number" id="modalAmount" class="bform-input" placeholder="Enter amount e.g. 5000" min="1">
+            </div>
+
+            <button class="bsave-btn" onclick="saveBudget()">✅ Save Budget</button>
+
+        </div>
+    </div>
+
+    <!-- ══════════════════ MAIN PAGE ══════════════════ -->
+    <div class="page-content">
+
+        <h2 class="budget-page-title">💼 Budget Center</h2>
+
+        <!-- OVERALL USAGE BANNER -->
+        <div class="overall-banner" id="overallBanner">
+            <div class="overall-banner-top">
+                <span class="overall-banner-label">Overall Monthly Usage</span>
+                <span class="overall-banner-pct" id="overallPct">0%</span>
+            </div>
+            <div class="overall-banner-amounts" id="overallAmounts">
+                ₹0 spent of ₹0 total budget
+            </div>
+            <div class="overall-track">
+                <div class="overall-fill" id="overallFill" style="width:0%"></div>
+            </div>
+        </div>
+
+        <!-- BUDGET CARDS -->
+        <div class="budget-section-header">
+            <span class="budget-section-title">📋 My Budgets</span>
+            <button class="add-budget-btn" onclick="openModal()" title="Add Budget">+</button>
+        </div>
+
+        <div class="budget-cards" id="budgetCards">
+            <!-- filled by JS -->
+            <div class="budget-empty" id="emptyState">
+                <span class="budget-empty-icon">💼</span>
+                <p><strong>No budgets yet</strong></p>
+                <p>Tap <strong>+</strong> to create your first budget</p>
+            </div>
+        </div>
+
+    </div><!-- /.page-content -->
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="/" class="nav-item"><i>🏠</i>Home</a>
+        <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+        <a href="/budgets" class="nav-item active"><i>🎯</i>Budgets</a>
+        <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+        <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+        <a href="/settings" class="nav-item"><i>⚙</i>More</a>
+    </div>
+
+    <script>
+        /* ═══════════════════════════════════════════════════════════
+           GLOBAL STATE
+        ═══════════════════════════════════════════════════════════ */
+        var allBudgets = [];
+        var allTx = [];
+        var CUR = localStorage.getItem('currency') || '₹';
+
+        /* ═══════════════════════════════════════════════════════════
+           CATEGORY ICON MAP
+        ═══════════════════════════════════════════════════════════ */
+        var CAT_ICONS = {
+            'Food': '🍔', 'Transport': '🚗', 'Shopping': '🛍️',
+            'Bills': '💡', 'Entertainment': '🎬', 'Health': '🏥',
+            'Education': '📚', 'Others': '💸'
+        };
+        function catIcon(name) {
+            return CAT_ICONS[name] || '💸';
+        }
+
+        /* Strip emoji prefix added by chips */
+        function cleanCat(raw) {
+            return raw.replace(/^[\uD800-\uDFFF\u2600-\u27FF\u{1F000}-\u{1FFFF}\s]+/u, '').trim();
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           SPENDING CALCULATION
+           Only expense transactions whose category matches (case-insensitive)
+           and dated within the current calendar month count.
+        ═══════════════════════════════════════════════════════════ */
+        function currentMonthSpent(category) {
+            var now = new Date();
+            var yr = now.getFullYear();
+            var mon = now.getMonth();
+            var catLo = (category || '').toLowerCase();
+            var total = 0;
+
+            for (var i = 0; i < allTx.length; i++) {
+                var t = allTx[i];
+                if (t.type !== 'expense') continue;
+                if ((t.category || '').toLowerCase().trim() !== (category || '').toLowerCase().trim()) continue;
+
+                /* parse "YYYY-MM-DD" as local date */
+                if (t.date) {
+                    var parts = t.date.split('-');
+                    if (parts.length === 3) {
+                        var d = new Date(+parts[0], +parts[1] - 1, +parts[2]);
+                        if (d.getFullYear() === yr && d.getMonth() === mon) {
+                            total += parseFloat(t.amount) || 0;
+                        }
+                    }
+                }
+            }
+            return total;
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           STATUS
+        ═══════════════════════════════════════════════════════════ */
+        function getStatus(pct) {
+            if (pct >= 100) return { label: 'Over Budget', cls: 'status-danger', barCls: 'danger' };
+            if (pct >= 70) return { label: 'Warning', cls: 'status-warn', barCls: 'warn' };
+            return { label: 'Safe', cls: 'status-safe', barCls: '' };
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           RENDER
+        ═══════════════════════════════════════════════════════════ */
+        function render() {
+            var container = document.getElementById('budgetCards');
+            var emptyState = document.getElementById('emptyState');
+
+            if (allBudgets.length === 0) {
+                container.innerHTML = '';
+                container.appendChild(emptyState);
+                emptyState.style.display = 'block';
+
+                /* reset overall */
+                document.getElementById('overallPct').textContent = '0%';
+                document.getElementById('overallAmounts').textContent = CUR + '0 spent of ' + CUR + '0 total budget';
+                var oFill = document.getElementById('overallFill');
+                oFill.style.width = '0%';
+                oFill.className = 'overall-fill';
+                return;
+            }
+
+            emptyState.style.display = 'none';
+
+            /* ── Overall totals ── */
+            var totalBudget = 0, totalSpent = 0;
+            allBudgets.forEach(function (b) {
+                totalBudget += b.amount;
+                totalSpent += currentMonthSpent(b.category);
+            });
+
+            var overallPct = totalBudget > 0 ? Math.min((totalSpent / totalBudget) * 100, 100) : 0;
+            var ovSt = getStatus(totalBudget > 0 ? (totalSpent / totalBudget) * 100 : 0);
+            document.getElementById('overallPct').textContent =
+                (totalBudget > 0 ? Math.round((totalSpent / totalBudget) * 100) : 0) + '%';
+            document.getElementById('overallAmounts').textContent =
+                CUR + totalSpent.toFixed(2) + ' spent of ' + CUR + totalBudget.toFixed(2) + ' total budget';
+            var oFill = document.getElementById('overallFill');
+            oFill.style.width = overallPct.toFixed(1) + '%';
+            oFill.className = 'overall-fill ' + ovSt.barCls;
+
+            /* ── Budget cards ── */
+            container.innerHTML = '';
+
+            allBudgets.forEach(function (b) {
+                var spent = currentMonthSpent(b.category);
+                var remaining = Math.max(b.amount - spent, 0);
+                var pct = b.amount > 0 ? (spent / b.amount) * 100 : 0;
+                var pctCapped = Math.min(pct, 100);
+                var st = getStatus(pct);
+
+                var card = document.createElement('div');
+                card.className = 'budget-card';
+                card.innerHTML =
+                    '<div class="budget-card-top">'
+                    + '<div class="budget-card-left">'
+                    + '<div class="budget-cat-icon">' + catIcon(b.category) + '</div>'
+                    + '<div>'
+                    + '<div class="budget-cat-name">' + b.category + '</div>'
+                    + '<div class="budget-period">Monthly · ' + CUR + b.amount.toFixed(2) + ' budget</div>'
+                    + '</div>'
+                    + '</div>'
+                    + '<div class="budget-card-right">'
+                    + '<span class="budget-status ' + st.cls + '">' + st.label + '</span>'
+                    + '<button class="delete-budget-btn" onclick="deleteBudget(' + b.id + ')" title="Delete">🗑</button>'
+                    + '</div>'
+                    + '</div>'
+
+                    + '<div class="budget-amounts">'
+                    + '<span>Spent: <span class="budget-spent-label">' + CUR + spent.toFixed(2) + '</span></span>'
+                    + '<span>Remaining: <span class="budget-remain-label">' + CUR + remaining.toFixed(2) + '</span></span>'
+                    + '</div>'
+
+                    + '<div class="budget-track">'
+                    + '<div class="budget-fill ' + st.barCls + '" style="width:' + pctCapped.toFixed(1) + '%"></div>'
+                    + '</div>'
+
+                    + '<div class="budget-pct-row">'
+                    + '<span>' + pct.toFixed(1) + '% used</span>'
+                    + '<span>' + CUR + remaining.toFixed(2) + ' left</span>'
+                    + '</div>';
+
+                container.appendChild(card);
+            });
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           FETCH DATA
+        ═══════════════════════════════════════════════════════════ */
+        function loadData() {
+            fetch('/api/budgets')
+                .then(function (r) {
+                    if (!r.ok) throw new Error('HTTP ' + r.status);
+                    return r.json();
+                })
+                .then(function (data) {
+                    allBudgets = data.budgets || [];
+                    allTx = data.transactions || [];
+                    render();
+                })
+                .catch(function (err) {
+                    showToast('Failed to load data: ' + err.message, 'error');
+                });
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           MODAL
+        ═══════════════════════════════════════════════════════════ */
+        function openModal() {
+            /* clear previous selection */
+            document.querySelectorAll('.cat-chip').forEach(function (c) {
+                c.classList.remove('selected');
+            });
+            document.getElementById('modalCategory').value = '';
+            document.getElementById('modalAmount').value = '';
+            document.getElementById('budgetModal').classList.add('open');
+        }
+
+        function closeModal() {
+            document.getElementById('budgetModal').classList.remove('open');
+        }
+
+        /* Close modal if clicking backdrop */
+        document.getElementById('budgetModal').addEventListener('click', function (e) {
+            if (e.target === this) closeModal();
+        });
+
+        function selectCat(el) {
+            document.querySelectorAll('.cat-chip').forEach(function (c) {
+                c.classList.remove('selected');
+            });
+            el.classList.add('selected');
+            document.getElementById('modalCategory').value = cleanCat(el.textContent);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           SAVE BUDGET
+        ═══════════════════════════════════════════════════════════ */
+        function saveBudget() {
+            var category = document.getElementById('modalCategory').value.trim();
+            var amount = document.getElementById('modalAmount').value.trim();
+
+            if (!category) { showToast('Please select a category', 'error'); return; }
+            if (!amount || Number(amount) <= 0) { showToast('Enter a valid amount', 'error'); return; }
+
+            fetch('/api/budgets', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ category: category, amount: Number(amount), period: 'monthly' })
+            })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.success) {
+                        closeModal();
+                        showToast('Budget saved for ' + category + ' ✅', 'success');
+                        loadData();
+                    } else {
+                        showToast(data.error || 'Error saving budget', 'error');
+                    }
+                })
+                .catch(function () { showToast('Network error. Try again.', 'error'); });
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           DELETE BUDGET
+        ═══════════════════════════════════════════════════════════ */
+        function deleteBudget(id) {
+            if (!confirm('Delete this budget?')) return;
+
+            fetch('/api/budgets/' + id, { method: 'DELETE' })
+                .then(function (r) { return r.json(); })
+                .then(function (data) {
+                    if (data.success) {
+                        showToast('Budget deleted 🗑️', 'success');
+                        loadData();
+                    }
+                })
+                .catch(function () { showToast('Network error. Try again.', 'error'); });
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           TOAST
+        ═══════════════════════════════════════════════════════════ */
+        function showToast(msg, type) {
+            var t = document.getElementById('btoast');
+            t.textContent = msg;
+            t.className = 'show ' + (type || 'success');
+            clearTimeout(t._tm);
+            t._tm = setTimeout(function () { t.className = ''; }, 3000);
+        }
+
+        /* ═══════════════════════════════════════════════════════════
+           BOOT
+        ═══════════════════════════════════════════════════════════ */
+        loadData();
+    </script>
+
+</body>
+
+</html>

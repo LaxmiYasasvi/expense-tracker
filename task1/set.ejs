@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+    <title>Settings</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="/task2/base.css">
+    <link rel="stylesheet" href="/task2/layout.css">
+    <link rel="stylesheet" href="/task2/components.css">
+    <link rel="stylesheet" href="/task2/pages.css">
+
+    <link rel="stylesheet" href="/task2/set.css">
+
+</head>
+
+<body>
+
+    <div class="page-content">
+
+        <div class="header">
+            <div class="back-btn" onclick="goBack()">⬅</div>
+            <h2 class="page-title">Settings</h2>
+        </div>
+
+
+        <!-- APPEARANCE -->
+
+        <div class="settings-section">
+
+            <h3 class="section-title">🎨 Appearance</h3>
+
+            <div class="settings-card">
+
+                <div>🌙 Dark Mode</div>
+
+                <input type="checkbox" id="darkToggle" class="toggle">
+
+            </div>
+
+            <div class="settings-card">
+
+                <div>🕒 Time Format</div>
+
+                <div id="timeFormat" class="time-pill">12-hour</div>
+
+            </div>
+
+        </div>
+
+
+        <!-- NOTIFICATIONS -->
+
+        <div class="settings-section">
+
+            <h3 class="section-title">🔔 Notifications</h3>
+
+            <div class="settings-card">
+
+                <div>
+                    <div>Daily Reminder</div>
+                    <small>Remind to log expenses</small>
+                </div>
+
+                <input type="checkbox" id="reminderToggle" class="toggle">
+
+            </div>
+
+        </div>
+
+
+        <!-- DANGER ZONE -->
+
+        <div class="settings-section">
+
+            <h3 class="section-title" style="color:red;">⚠ Danger Zone</h3>
+
+            <div class="danger-card" onclick="deleteAllData()">
+
+                <div><strong>Delete All Data</strong></div>
+                <small>Start fresh, remove all transactions</small>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <script>
+
+        /* BACK BUTTON */
+
+        function goBack() {
+            window.location = "/more";
+        }
+
+
+        /* DARK MODE */
+
+        const darkToggle = document.getElementById("darkToggle");
+
+        if (localStorage.getItem("darkMode") === "true") {
+            document.body.classList.add("dark-mode");
+            darkToggle.checked = true;
+        }
+
+        darkToggle.addEventListener("change", function () {
+
+            if (this.checked) {
+                document.body.classList.add("dark-mode");
+                localStorage.setItem("darkMode", "true");
+            } else {
+                document.body.classList.remove("dark-mode");
+                localStorage.setItem("darkMode", "false");
+            }
+
+        });
+
+
+        /* TIME FORMAT */
+
+        const timeFormat = document.getElementById("timeFormat");
+
+        timeFormat.addEventListener("click", function () {
+
+            if (this.innerText === "12-hour") {
+                this.innerText = "24-hour";
+                localStorage.setItem("timeFormat", "24");
+            } else {
+                this.innerText = "12-hour";
+                localStorage.setItem("timeFormat", "12");
+            }
+
+        });
+
+        if (localStorage.getItem("timeFormat") === "24") {
+            timeFormat.innerText = "24-hour";
+        }
+
+
+        /* DAILY REMINDER */
+
+        const reminderToggle = document.getElementById("reminderToggle");
+
+        reminderToggle.addEventListener("change", function () {
+
+            if (this.checked) {
+                localStorage.setItem("reminder", "on");
+                alert("Daily reminder enabled 🔔");
+            } else {
+                localStorage.setItem("reminder", "off");
+                alert("Reminder disabled");
+            }
+
+        });
+
+
+        /* DELETE DATA */
+
+        function deleteAllData() {
+
+            if (confirm("Delete all transactions?")) {
+
+                fetch("/delete-all")
+                    .then(() => {
+
+                        alert("All transactions deleted");
+                        window.location = "/";
+
+                    });
+
+            }
+
+        }
+
+    </script>
+
+</body>
+
+</html>

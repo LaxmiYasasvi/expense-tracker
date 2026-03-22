@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Accounts</title>
+
+  <link rel="stylesheet" href="/task2/base.css">
+  <link rel="stylesheet" href="/task2/layout.css">
+  <link rel="stylesheet" href="/task2/components.css">
+  <link rel="stylesheet" href="/task2/pages.css">
+</head>
+
+<body>
+
+  <div class="page-content">
+
+    <h2 class="page-title">All Accounts</h2>
+
+    <div class="available-balance-card">
+      <div class="available-label">AVAILABLE BALANCE</div>
+      <div class="available-amount">₹<%= typeof availableBalance !=='undefined' ? availableBalance : 0 %>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <div class="account-left">
+        <h3>Bank Account</h3>
+        <div class="account-sub">Bank</div>
+      </div>
+      <div class="account-amount">₹<%= accounts.bank %>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <div class="account-left">
+        <h3>Cash</h3>
+        <div class="account-sub">Cash</div>
+      </div>
+      <div class="account-amount">₹<%= accounts.cash %>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <h3>UPI</h3>
+      <div class="account-amount">₹<%= accounts.upi %>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <h3>Credit Card</h3>
+      <div class="account-amount">₹<%= accounts.credit %>
+      </div>
+    </div>
+
+    <div class="account-card">
+      <h3>Debit Card</h3>
+      <div class="account-amount">₹<%= accounts.debit %>
+      </div>
+    </div>
+
+  </div>
+
+  <a href="/add-transaction" class="fab">+</a>
+
+  <div class="bottom-nav">
+    <a href="/" class="nav-item"><i>🏠</i>Home</a>
+    <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+    <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+    <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+    <a href="/accounts" class="nav-item active"><i>💼</i>Accounts</a>
+    <a href="/settings" class="nav-item"><i>⚙</i>More</a>
+  </div>
+
+</body>
+
+</html>

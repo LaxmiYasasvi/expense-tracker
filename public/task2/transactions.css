@@ -1,0 +1,25 @@
+.transaction-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}
+
+.view-bar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 15px;
+    position: relative;
+}
+
+.view-btn {
+    padding: 6px 12px;
+    background: #1f2937;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+#calendarPicker {
+    display: none;
+}

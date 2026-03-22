@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>Sign Up</title>
+
+  <link rel="stylesheet" href="/task2/base.css">
+  <link rel="stylesheet" href="/task2/layout.css">
+  <link rel="stylesheet" href="/task2/components.css">
+  <link rel="stylesheet" href="/task2/pages.css">
+
+  <link rel="stylesheet" href="/task2/signup.css">
+</head>
+
+<body>
+
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Create Account</h2>
+      <div class="auth-sub">Sign up to start tracking expenses</div>
+
+      <% if (error) { %>
+        <div
+          style="background: rgba(255,100,100,0.1); border:1px solid #ff4d4d; color:#ff4d4d; padding:10px; border-radius:8px; margin: 15px 0; font-size:14px; text-align:center;">
+          <%= error %>
+        </div>
+        <% } %>
+
+          <form method="POST" action="/signup">
+            <input type="text" name="username" placeholder="Username" class="auth-input" required>
+
+            <input type="email" name="email" placeholder="Email" class="auth-input" required>
+
+            <input type="password" name="password" placeholder="Password" class="auth-input" required>
+
+            <input type="password" name="confirmPassword" placeholder="Confirm Password" class="auth-input" required>
+
+            <button type="submit" class="auth-btn-main">Sign Up</button>
+          </form>
+
+          <a href="/login" class="auth-link">
+            Already have an account? Login
+          </a>
+    </div>
+  </div>
+
+</body>
+
+</html>

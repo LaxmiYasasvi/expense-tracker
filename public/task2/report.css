@@ -1,0 +1,135 @@
+.report-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    margin-bottom: 30px;
+    padding-bottom: 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.app-brand {
+    font-size: 24px;
+    font-weight: 800;
+    color: #6366f1;
+}
+
+.report-title-box h1 {
+    font-size: 20px;
+    margin: 0;
+    color: #fff;
+}
+
+.report-meta {
+    font-size: 13px;
+    color: #94a3b8;
+    margin-top: 5px;
+}
+
+.summary-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.summary-card {
+    background: #1e293b;
+    padding: 20px;
+    border-radius: 16px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.summary-label {
+    font-size: 11px;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    margin-bottom: 8px;
+}
+
+.summary-value {
+    font-size: 20px;
+    font-weight: 700;
+}
+
+.ledger-section h2 {
+    font-size: 18px;
+    margin-bottom: 15px;
+}
+
+.ledger-table-wrap {
+    background: #1e293b;
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+th {
+    background: rgba(255, 255, 255, 0.03);
+    text-align: left;
+    padding: 15px;
+    font-weight: 600;
+    color: #94a3b8;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+td {
+    padding: 15px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.status-pill {
+    display: inline-block;
+    padding: 4px 8px;
+    border-radius: 6px;
+    background: rgba(34, 197, 94, 0.1);
+    color: #22c55e;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.download-btn-container {
+    margin-top: 25px;
+    display: flex;
+    justify-content: center;
+}
+
+.download-btn {
+    background: #6366f1;
+    color: white;
+    border: none;
+    padding: 12px 24px;
+    border-radius: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: 0.2s;
+}
+
+.download-btn:hover {
+    background: #4f46e5;
+    transform: translateY(-2px);
+}
+
+/* PDF specific style overrides */
+.pdf-content {
+    padding: 40px;
+    background: #0f172a;
+    color: #fff;
+}
+
+@media print {
+
+    .bottom-nav,
+    .download-btn-container {
+        display: none;
+    }
+}

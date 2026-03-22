@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Transaction Frequency - SmartRupee</title>
+    <link rel="stylesheet" href="/task2/base.css">
+    <link rel="stylesheet" href="/task2/layout.css">
+    <link rel="stylesheet" href="/task2/components.css">
+    <link rel="stylesheet" href="/task2/pages.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+    <link rel="stylesheet" href="/task2/frequency.css">
+</head>
+
+<body class="dark-mode">
+
+    <div class="page-content">
+        <div class="add-header">
+            <a href="/more" class="back-btn">←</a>
+            <h2 class="page-title">Frequency</h2>
+        </div>
+
+        <div class="frequency-header">
+            <p class="report-meta">How often do you spend?</p>
+            <div class="frequency-nav">
+                <button class="freq-btn active" onclick="setFreq('day', this)">Day</button>
+                <button class="freq-btn" onclick="setFreq('week', this)">Week</button>
+                <button class="freq-btn" onclick="setFreq('month', this)">Month</button>
+            </div>
+        </div>
+
+        <div class="chart-box">
+            <canvas id="freqChart"></canvas>
+        </div>
+
+        <div id="loading" style="text-align:center; padding: 40px; color:#94a3b8;">
+            ⏳ Gathering your data...
+        </div>
+
+        <div id="period-list" class="period-list"></div>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="/" class="nav-item"><i>🏠</i>Home</a>
+        <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+        <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+        <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+        <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+        <a href="/settings" class="nav-item active"><i>⚙</i>More</a>
+    </div>
+
+    <script>
+        let ALL_TX = [];
+        let freqChart = null;
+        let currentMode = 'day';
+
+        fetch('/api/transactions')
+            .then(res => res.json())
+            .then(data => {
+                ALL_TX = data.transactions || [];
+                document.getElementById('loading').style.display = 'none';
+                renderFrequency();
+            });
+
+        function setFreq(mode, btn) {
+            currentMode = mode;
+            document.querySelectorAll('.freq-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderFrequency();
+        }
+
+        function getWeekNumber(date) {
+            const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
+            const pastDaysOfYear = (date - firstDayOfYear) / 86400000;
+            return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+        }
+
+        function renderFrequency() {
+            const groups = {};
+            const txDetails = {};
+
+            ALL_TX.forEach(tx => {
+                const date = new Date(tx.date);
+                let key;
+
+                if (currentMode === 'day') {
+                    key = tx.date;
+                } else if (currentMode === 'week') {
+                    key = `Week ${getWeekNumber(date)} - ${date.getFullYear()}`;
+                } else {
+                    key = date.toLocaleString('default', { month: 'long', year: 'numeric' });
+                }
+
+                groups[key] = (groups[key] || 0) + 1;
+                if (!txDetails[key]) txDetails[key] = [];
+                txDetails[key].push(tx);
+            });
+
+            // Sort keys by date
+            const keys = Object.keys(groups).sort((a, b) => new Date(a) - new Date(b));
+
+            // Limit to last 7 for Day, last 4 for Week, last 6 for Month for visibility
+            const displayKeys = keys.slice(-10);
+
+            if (freqChart) freqChart.destroy();
+
+            const ctx = document.getElementById('freqChart').getContext('2d');
+            freqChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: displayKeys,
+                    datasets: [{
+                        label: 'Transactions',
+                        data: displayKeys.map(k => groups[k]),
+                        backgroundColor: 'rgba(99, 102, 241, 0.7)',
+                        borderRadius: 8,
+                        hoverBackgroundColor: '#6366f1'
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        y: { beginAtZero: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { color: '#94a3b8' } },
+                        x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 10 } } }
+                    }
+                }
+            });
+
+            // Render List
+            const listEl = document.getElementById('period-list');
+            listEl.innerHTML = displayKeys.map(k => `
+                <div class="period-item" onclick="toggleDetails('${k}')">
+                    <div class="period-label">${k}</div>
+                    <div class="period-count">${groups[k]} transactions</div>
+                </div>
+                <div id="details-${k}" class="tx-details">
+                    ${txDetails[k].slice(0, 5).map(t => `
+                        <div class="mini-tx">
+                            <span>${t.category}</span>
+                            <span>₹${t.amount}</span>
+                        </div>
+                    `).join('')}
+                    ${txDetails[k].length > 5 ? '<div style="font-size:10px; color:#475569; text-align:center;">+ ' + (txDetails[k].length - 5) + ' more</div>' : ''}
+                </div>
+            `).join('');
+        }
+
+        function toggleDetails(key) {
+            const el = document.getElementById('details-' + key);
+            el.style.display = el.style.display === 'block' ? 'none' : 'block';
+        }
+    </script>
+</body>
+
+</html>

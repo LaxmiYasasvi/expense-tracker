@@ -1,0 +1,177 @@
+/* ============================= */
+/* RESET */
+/* ============================= */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: 'Inter', sans-serif;
+}
+
+/* ============================= */
+/* BODY */
+/* ============================= */
+body {
+  background-color: #0b1220;
+  color: #ffffff;
+  min-height: 100vh;
+}
+
+/* ============================= */
+/* PAGE CONTAINER */
+/* ============================= */
+.page-content {
+  padding: 25px;
+  padding-bottom: 120px;
+}
+
+/* ============================= */
+/* HEADER */
+/* ============================= */
+.top-header {
+  margin-bottom: 25px;
+}
+
+.hello-text {
+  font-size: 14px;
+  color: #9aa4b2;
+  margin-bottom: 5px;
+}
+
+.user-name {
+  font-size: 28px;
+  font-weight: 600;
+}
+
+/* ============================= */
+/* TOTAL BALANCE CARD */
+/* ============================= */
+.total-balance-banner {
+  background: #2faa5a;
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 35px;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+}
+
+.total-balance-banner small {
+  font-size: 13px;
+  opacity: 0.9;
+  letter-spacing: 1px;
+}
+
+.total-amount {
+  font-size: 40px;
+  font-weight: bold;
+  margin: 10px 0 20px;
+}
+
+.balance-row {
+  display: flex;
+  gap: 40px;
+}
+
+.balance-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.balance-icon {
+  width: 40px;
+  height: 40px;
+  background: rgba(255, 255, 255, 0.2);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+}
+
+.balance-text span {
+  display: block;
+  font-size: 13px;
+}
+
+.balance-text strong {
+  font-size: 16px;
+}
+
+/* ============================= */
+/* SECTION TITLE */
+/* ============================= */
+.section-title {
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: 20px;
+}
+
+/* ============================= */
+/* NO TRANSACTIONS */
+/* ============================= */
+.no-transactions {
+  text-align: center;
+  margin-top: 80px;
+  color: #7c8798;
+  font-size: 15px;
+}
+
+/* ============================= */
+/* BOTTOM NAVIGATION */
+/* ============================= */
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  width: 100%;
+  height: 70px;
+  background: #0f172a;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  border-top: 1px solid rgba(255, 255, 255, 0.05);
+  z-index: 1000;
+  padding: 0 5px;
+}
+
+.nav-item {
+  flex: 1;
+  text-align: center;
+  font-size: 10px;
+  color: #94a3b8;
+  text-decoration: none;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  transition: all 0.2s ease;
+}
+
+.nav-item i {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: rgba(30, 41, 59, 0.5);
+  border-radius: 10px;
+  font-size: 16px;
+  margin-bottom: 4px;
+  font-style: normal;
+  transition: 0.2s;
+}
+
+.nav-item.active {
+  color: #6366f1;
+  /* Premium blue/purple tint */
+}
+
+.nav-item.active i {
+  background: rgba(99, 102, 241, 0.2);
+  color: #818cf8;
+}
+
+/* FAB removed as requested */
+.fab {
+  display: none !important;
+}

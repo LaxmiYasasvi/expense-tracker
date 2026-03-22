@@ -1,0 +1,25 @@
+.auth-btn {
+    margin-left: 10px;
+    padding: 6px 12px;
+    background: #1f2937;
+    color: #4caf50;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.logout-btn {
+    padding: 6px 12px;
+    background: #1f2937;
+    color: #ff4d4d;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+/* make transaction clickable */
+.transaction-link {
+    text-decoration: none;
+    color: inherit;
+    display: block;
+}

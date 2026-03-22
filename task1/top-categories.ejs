@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Top Spending Categories - SmartRupee</title>
+    <link rel="stylesheet" href="/task2/base.css">
+    <link rel="stylesheet" href="/task2/layout.css">
+    <link rel="stylesheet" href="/task2/components.css">
+    <link rel="stylesheet" href="/task2/pages.css">
+    <link rel="stylesheet" href="/task2/top-categories.css">
+</head>
+
+<body class="dark-mode">
+
+    <div class="page-content">
+        <div class="add-header">
+            <a href="/more" class="back-btn">←</a>
+            <h2 class="page-title">Top Spending</h2>
+        </div>
+
+        <p class="report-meta" style="margin-bottom: 30px;">Overview of your highest expenditure categories.</p>
+
+        <% if (topCategories.length> 0) {
+            const maxSpent = topCategories[0].amount;
+            %>
+            <div class="top-list">
+                <% topCategories.forEach((cat, index)=> { %>
+                    <div class="category-card">
+                        <div class="cat-rank">
+                            <%= index + 1 %>
+                        </div>
+                        <div style="flex-grow:1;">
+                            <div class="cat-name">
+                                <%= cat.category %>
+                            </div>
+                            <div class="stat-bar-container">
+                                <div class="stat-bar" style="width: <%= (cat.amount / maxSpent * 100) %>%;"></div>
+                            </div>
+                        </div>
+                        <div class="cat-amount">₹<%= cat.amount.toLocaleString() %>
+                        </div>
+                    </div>
+                    <% }); %>
+            </div>
+            <% } else { %>
+                <div class="empty-state" style="text-align:center; padding: 50px 20px;">
+                    <div style="font-size: 48px; margin-bottom: 15px;">📊</div>
+                    <h3>No data available</h3>
+                    <p style="color:#94a3b8;">Start adding expenses to see your spending patterns here.</p>
+                </div>
+                <% } %>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <a href="/" class="nav-item"><i>🏠</i>Home</a>
+        <a href="/add-transaction" class="nav-item"><i>📋</i>Transactions</a>
+        <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+        <a href="/analysis" class="nav-item"><i>📊</i>Insights</a>
+        <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+        <a href="/settings" class="nav-item active"><i>⚙</i>More</a>
+    </div>
+
+</body>
+
+</html>

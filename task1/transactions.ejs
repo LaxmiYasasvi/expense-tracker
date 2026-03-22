@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <title>Transactions</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <link rel="stylesheet" href="/task2/base.css">
+  <link rel="stylesheet" href="/task2/layout.css">
+  <link rel="stylesheet" href="/task2/components.css">
+  <link rel="stylesheet" href="/task2/pages.css">
+
+  <link rel="stylesheet" href="/task2/transactions.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/themes/dark.css">
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+</head>
+
+<body>
+
+  <div class="page-content">
+
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+      <h2 class="page-title" style="margin-bottom: 0;">All Transactions</h2>
+      <a href="/add-transaction"
+        style="text-decoration: none; background: #2faa5a; color: white; padding: 6px 14px; border-radius: 20px; font-size: 13px; font-weight: 600;">➕
+        Add</a>
+    </div>
+
+    <!-- VIEW OPTIONS -->
+    <div class="view-bar">
+      <button class="view-btn" onclick="openCalendar()">Day</button>
+      <button class="view-btn" onclick="openCalendar()">📅 Calendar</button>
+      <input type="text" id="calendarPicker" style="display:none;">
+    </div>
+
+    <% if (!transactions || transactions.length===0) { %>
+      <div class="no-transactions">No transactions yet</div>
+      <% } else { %>
+        <% transactions.slice().reverse().forEach(t=> { %>
+          <a href="/edit-transaction/<%= t.id %>" class="transaction-link">
+            <div class="transaction-card">
+              <div>
+                <div class="transaction-category">
+                  <%= t.category %>
+                </div>
+                <div class="transaction-meta">
+                  <%= t.date %> | <%= t.time %> | <%= t.payment %>
+                </div>
+                <% if (t.note) { %>
+                  <div class="transaction-note">
+                    <%= t.note %>
+                  </div>
+                  <% } %>
+              </div>
+              <div class="<%= t.type === 'expense' ? 'red' : 'green' %>">₹<%= t.amount %>
+              </div>
+            </div>
+          </a>
+          <% }) %>
+            <% } %>
+
+  </div>
+
+  <div class="bottom-nav">
+    <a href="/" class="nav-item"><i>🏠</i>Home</a>
+    <a href="/add-transaction" class="nav-item active"><i>📋</i>Transactions</a>
+    <a href="/budgets" class="nav-item"><i>🎯</i>Budgets</a>
+    <a href="/accounts" class="nav-item"><i>💼</i>Accounts</a>
+    <a href="/settings" class="nav-item"><i>⚙</i>More</a>
+  </div>
+
+  <script>
+    const fp = flatpickr("#calendarPicker", {
+      theme: "dark",
+      position: "auto center",
+      disableMobile: "true",
+      onChange: function (selectedDates, dateStr) {
+        if (dateStr) window.location = "/day/" + dateStr;
+      }
+    });
+
+    function openCalendar() {
+      fp.open();
+    }
+  </script>
+
+</body>
+
+</html>

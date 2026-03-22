@@ -1,0 +1,654 @@
+.no-transactions {
+  text-align: center;
+  margin-top: 80px;
+  color: #7c8798;
+  font-size: 15px;
+}
+
+/* ADD TRANSACTION PAGE */
+
+.add-container {
+  padding: 25px;
+  padding-bottom: 50px;
+}
+
+.add-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.back-btn {
+  background: #1e2636;
+  padding: 10px 15px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: white;
+}
+
+.type-tabs {
+  display: flex;
+  background: #1e2636;
+  border-radius: 20px;
+  padding: 5px;
+  margin-bottom: 25px;
+}
+
+.tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  padding: 12px;
+  border-radius: 20px;
+  color: #9aa4b2;
+  cursor: pointer;
+}
+
+.tab.active {
+  background: #e53935;
+  color: white;
+}
+
+.form-group {
+  margin-bottom: 20px;
+}
+
+.form-group-row {
+  display: flex;
+  gap: 15px;
+}
+
+.form-group label {
+  display: block;
+  margin-bottom: 8px;
+  color: #9aa4b2;
+  font-size: 14px;
+}
+
+input,
+select {
+  width: 100%;
+  padding: 15px;
+  border-radius: 15px;
+  border: none;
+  background: #1e2636;
+  color: white;
+  font-size: 15px;
+}
+
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.category-list span {
+  padding: 8px 15px;
+  background: #1e2636;
+  border-radius: 20px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.active-cat {
+  background: #2faa5a !important;
+}
+
+.tag-row {
+  display: flex;
+  gap: 10px;
+}
+
+.add-tag-btn {
+  padding: 10px 15px;
+  background: #1e2636;
+  border: none;
+  border-radius: 10px;
+  color: white;
+}
+
+.existing-tags span {
+  background: #1e2636;
+  padding: 8px 12px;
+  border-radius: 20px;
+  margin-right: 8px;
+  font-size: 13px;
+}
+
+.save-btn {
+  width: 100%;
+  padding: 18px;
+  border-radius: 20px;
+  border: none;
+  background: #2faa5a;
+  color: white;
+  font-size: 16px;
+  margin-top: 20px;
+  cursor: pointer;
+}
+
+/* ACCOUNTS PAGE */
+
+.page-title {
+  font-size: 22px;
+  margin-bottom: 20px;
+}
+
+.available-balance-card {
+  background: #2faa5a;
+  border-radius: 20px;
+  padding: 25px;
+  margin-bottom: 25px;
+  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+}
+
+.available-balance-card small {
+  opacity: 0.9;
+  letter-spacing: 1px;
+}
+
+.available-amount {
+  font-size: 36px;
+  font-weight: bold;
+  margin-top: 10px;
+}
+
+.account-card {
+  background: #1e2636;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 20px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #263046;
+}
+
+.account-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.account-icon {
+  width: 45px;
+  height: 45px;
+  background: #2a344a;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 20px;
+}
+
+.account-name {
+  font-weight: 600;
+}
+
+.account-type {
+  font-size: 13px;
+  color: #9aa4b2;
+}
+
+.account-balance {
+  font-weight: bold;
+  color: #2faa5a;
+}
+
+/* MORE PAGE */
+
+.profile-card {
+  background: #1e2636;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 1px solid #263046;
+}
+
+.profile-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.profile-avatar {
+  width: 55px;
+  height: 55px;
+  background: #1f3b2e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.profile-name {
+  font-weight: 600;
+}
+
+.profile-sub {
+  font-size: 13px;
+  color: #9aa4b2;
+}
+
+/* Grid */
+.more-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.more-card {
+  background: #1e2636;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid #263046;
+  cursor: pointer;
+}
+
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+  position: relative;
+}
+
+.view-card {
+  background: #1e2636;
+  padding: 18px;
+  border-radius: 15px;
+  text-align: center;
+  border: 1px solid #263046;
+}
+
+.active-view {
+  border: 1px solid #2faa5a;
+  color: #2faa5a;
+}
+
+/* More Options List */
+.more-options {
+  background: #1e2636;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #263046;
+}
+
+.option-item {
+  padding: 18px;
+  border-bottom: 1px solid #263046;
+  cursor: pointer;
+}
+
+.option-item:last-child {
+  border-bottom: none;
+}
+
+/* MORE PAGE */
+
+.profile-card {
+  background: #1e2636;
+  border-radius: 20px;
+  padding: 20px;
+  margin-bottom: 25px;
+  border: 1px solid #263046;
+}
+
+.profile-left {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.profile-avatar {
+  width: 55px;
+  height: 55px;
+  background: #1f3b2e;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+}
+
+.profile-name {
+  font-weight: 600;
+}
+
+.profile-sub {
+  font-size: 13px;
+  color: #9aa4b2;
+}
+
+/* Grid */
+.more-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.more-card {
+  background: #1e2636;
+  border-radius: 15px;
+  padding: 20px;
+  text-align: center;
+  border: 1px solid #263046;
+  cursor: pointer;
+}
+
+.view-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.view-card {
+  background: #1e2636;
+  padding: 18px;
+  border-radius: 15px;
+  text-align: center;
+  border: 1px solid #263046;
+}
+
+.active-view {
+  border: 1px solid #2faa5a;
+  color: #2faa5a;
+}
+
+/* More Options List */
+.more-options {
+  background: #1e2636;
+  border-radius: 20px;
+  overflow: hidden;
+  border: 1px solid #263046;
+}
+
+.option-item {
+  padding: 18px;
+  border-bottom: 1px solid #263046;
+  cursor: pointer;
+}
+
+.option-item:last-child {
+  border-bottom: none;
+}
+
+/* =========================
+   ANALYSIS PAGE
+========================= */
+
+.analysis-tabs {
+  display: flex;
+  background: #1e2636;
+  border-radius: 20px;
+  padding: 5px;
+  margin-bottom: 20px;
+}
+
+.analysis-tab {
+  flex: 1;
+  text-align: center;
+  padding: 12px;
+  border-radius: 20px;
+  color: #9aa4b2;
+  cursor: pointer;
+}
+
+.active-tab {
+  background: #2a344a;
+  color: white;
+}
+
+.analysis-date {
+  text-align: center;
+  margin-bottom: 25px;
+  color: #9aa4b2;
+}
+
+.analysis-summary {
+  display: flex;
+  gap: 15px;
+  margin-bottom: 30px;
+}
+
+.analysis-card {
+  flex: 1;
+  background: #1e2636;
+  padding: 20px;
+  border-radius: 18px;
+  text-align: center;
+  border: 1px solid #263046;
+}
+
+.card-label {
+  font-size: 12px;
+  color: #9aa4b2;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.card-amount {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.red {
+  color: #ff4d4d;
+}
+
+.green {
+  color: #2faa5a;
+}
+
+/* Stats Box */
+
+.stats-box {
+  background: #1e2636;
+  border-radius: 20px;
+  border: 1px solid #263046;
+  overflow: hidden;
+}
+
+.stats-row {
+  display: flex;
+  justify-content: space-between;
+  padding: 18px;
+  border-bottom: 1px solid #263046;
+}
+
+.stats-row:last-child {
+  border-bottom: none;
+}
+
+.transaction-card {
+  background: #1e2636;
+  padding: 18px;
+  border-radius: 18px;
+  margin-bottom: 15px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border: 1px solid #263046;
+}
+
+.transaction-category {
+  font-weight: 600;
+}
+
+.transaction-meta {
+  font-size: 12px;
+  color: #9aa4b2;
+}
+
+.red {
+  color: #ff4d4d;
+  font-weight: bold;
+}
+
+.green {
+  color: #2faa5a;
+  font-weight: bold;
+}
+
+/* ============================= */
+/* AUTH INSIDE DASHBOARD */
+/* ============================= */
+
+.auth-wrapper {
+  max-width: 500px;
+  margin: 30px auto;
+}
+
+.auth-card {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.08);
+}
+
+.auth-switch {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.auth-switch a {
+  color: #2faa5a;
+  font-weight: 500;
+}
+
+.auth-btn {
+  margin-left: 10px;
+  padding: 6px 12px;
+  background: #1f2937;
+  color: #4caf50;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+.logout-btn {
+  padding: 6px 12px;
+  background: #1f2937;
+  color: #ff4d4d;
+  border-radius: 6px;
+  text-decoration: none;
+  font-size: 14px;
+}
+
+/* LOGIN PAGE STYLE */
+.auth-container {
+  min-height: 100vh;
+  background: linear-gradient(135deg, #0f172a, #020617);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.auth-card {
+  width: 380px;
+  background: #111827;
+  padding: 40px;
+  border-radius: 16px;
+  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+  text-align: center;
+}
+
+.auth-card h2 {
+  color: white;
+  margin-bottom: 10px;
+}
+
+.auth-sub {
+  color: #9ca3af;
+  margin-bottom: 30px;
+}
+
+.auth-input {
+  width: 100%;
+  padding: 14px;
+  margin-bottom: 20px;
+  background: #1f2937;
+  border: none;
+  border-radius: 10px;
+  color: white;
+}
+
+.auth-btn-main {
+  width: 100%;
+  padding: 14px;
+  background: #22c55e;
+  border: none;
+  border-radius: 12px;
+  color: white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.auth-link {
+  margin-top: 20px;
+  display: block;
+  color: #22c55e;
+}
+
+/* MODAL STYLE */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.7);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.modal-box {
+  background: #111827;
+  padding: 30px;
+  width: 350px;
+  border-radius: 16px;
+  text-align: center;
+  color: white;
+}
+
+.modal-icon {
+  width: 60px;
+  height: 60px;
+  background: #ef4444;
+  border-radius: 50%;
+  margin: 0 auto 20px auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-size: 28px;
+}
+
+.modal-actions {
+  margin-top: 20px;
+  display: flex;
+  justify-content: space-between;
+}
+
+.cancel-btn {
+  background: #1f2937;
+  color: white;
+  padding: 10px 20px;
+  border-radius: 10px;
+  border: none;
+  cursor: pointer;
+}
+
+.signin-btn {
+  background: #22c55e;
+  padding: 10px 20px;
+  border-radius: 10px;
+  text-decoration: none;
+  color: white;
+}
